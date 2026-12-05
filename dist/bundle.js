@@ -140977,6 +140977,25 @@
         }
         const topItem = this.pickTopItemFromOver(currentlyOver);
         if (!topItem) {
+          if (this.mode === "feed") {
+            const nx = pointer.x / w, ny = pointer.y / h;
+            let nearest = null;
+            let best = 0.18;
+            for (const it of this.items) {
+              if (!it.care.isFood) continue;
+              const d = Math.hypot(it.x - nx, it.y - ny);
+              if (d < best) {
+                best = d;
+                nearest = it;
+              }
+            }
+            if (nearest) {
+              this.draggingItemId = nearest.id;
+              this.dragInitialPositions.clear();
+              this.dragInitialPositions.set(nearest.id, { x: nearest.x, y: nearest.y });
+              return;
+            }
+          }
           this.pendingEmptyTap = { x: pointer.x / w, y: pointer.y / h };
           this.spawnTapRipple(pointer.x / w, pointer.y / h);
           if (this.mode === "move") {
