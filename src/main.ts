@@ -51,11 +51,16 @@ async function boot(): Promise<void> {
   const height = container.clientHeight || window.innerHeight || 720;
 
   const game = new Phaser.Game({
-    type: Phaser.CANVAS,
+    // ガビガビの原因はここ: CANVAS だと iPhoneの高画質が使えない
+    // AUTO (WEBGL) にして、resolution で Retina対応する
+    type: Phaser.AUTO,
     parent: 'phaser-container',
     width,
     height,
     backgroundColor: '#f5e6dc',
+    // iPhoneは devicePixelRatio が 2〜3 あるので、その分細かく描く
+    resolution: Math.min(window.devicePixelRatio || 1, 3),
+    pixelArt: false,
     scale: {
       mode: Phaser.Scale.RESIZE,
       autoCenter: Phaser.Scale.CENTER_BOTH,
@@ -63,7 +68,9 @@ async function boot(): Promise<void> {
     render: {
       mipmapFilter: 'LINEAR_MIPMAP_LINEAR',
       antialias: true,
+      roundPixels: false,
       preserveDrawingBuffer: true,
+      powerPreference: 'high-performance',
     },
     callbacks: {
       postBoot: (bootedGame) => {
@@ -128,7 +135,6 @@ async function boot(): Promise<void> {
   roomScene.onReady(async () => {
     appUI = new AppUI(roomScene);
 
-    // Hydrate saved state safely (keep within 64KB quota for auto-save)
     const saved = await loadSavedState<Pg2vSaveData | null>(null);
     if (saved && Array.isArray(saved.items) && saved.items.length > 0) {
       await roomScene.loadRoomData(saved, true);
@@ -150,7 +156,6 @@ async function boot(): Promise<void> {
     syncWindowGameState();
   });
 
-  // Title Screen Start CTA
   const titleOverlay = document.getElementById('title-overlay')!;
   const uiOverlay = document.getElementById('ui-overlay')!;
   uiOverlay.style.display = 'none';
@@ -167,7 +172,6 @@ async function boot(): Promise<void> {
     appUI?.render();
   });
 
-  // Handle WebGL context loss gracefully
   game.canvas?.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
   });
