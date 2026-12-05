@@ -568,17 +568,17 @@
                       direction = 1;
                     }
                     var i;
-                    var t = 0;
+                    var t2 = 0;
                     var end = items.length;
                     if (direction === 1) {
                       for (i = index; i < end; i++) {
-                        items[i][key] += value + t * step;
-                        t++;
+                        items[i][key] += value + t2 * step;
+                        t2++;
                       }
                     } else {
                       for (i = index; i >= 0; i--) {
-                        items[i][key] += value + t * step;
-                        t++;
+                        items[i][key] += value + t2 * step;
+                        t2++;
                       }
                     }
                     return items;
@@ -601,17 +601,17 @@
                       direction = 1;
                     }
                     var i;
-                    var t = 0;
+                    var t2 = 0;
                     var end = items.length;
                     if (direction === 1) {
                       for (i = index; i < end; i++) {
-                        items[i][key] = value + t * step;
-                        t++;
+                        items[i][key] = value + t2 * step;
+                        t2++;
                       }
                     } else {
                       for (i = index; i >= 0; i--) {
-                        items[i][key] = value + t * step;
-                        t++;
+                        items[i][key] = value + t2 * step;
+                        t2++;
                       }
                     }
                     return items;
@@ -6138,7 +6138,7 @@
                     getNextID: function() {
                       var cameras = this.cameras;
                       var testID = 1;
-                      for (var t = 0; t < 32; t++) {
+                      for (var t2 = 0; t2 < 32; t2++) {
                         var found = false;
                         for (var i = 0; i < cameras.length; i++) {
                           var camera = cameras[i];
@@ -7153,15 +7153,15 @@
                         var distance = 0;
                         var maxRad = 360 * Math.PI / 180;
                         var target = this.destination;
-                        var current = this.current;
+                        var current2 = this.current;
                         if (this.clockwise === false) {
                           target = this.current;
-                          current = this.destination;
+                          current2 = this.destination;
                         }
-                        if (target >= current) {
-                          distance = Math.abs(target - current);
+                        if (target >= current2) {
+                          distance = Math.abs(target - current2);
                         } else {
-                          distance = Math.abs(target + maxRad) - current;
+                          distance = Math.abs(target + maxRad) - current2;
                         }
                         var r = 0;
                         if (this.clockwise) {
@@ -9666,7 +9666,7 @@
                      *
                      * @return {Phaser.Math.Vector2} The coordinates of the point on the curve. If an `out` object was given this will be returned.
                      */
-                    getPoint: function(t, out) {
+                    getPoint: function(t2, out) {
                       if (out === void 0) {
                         out = new Vector2();
                       }
@@ -9674,7 +9674,7 @@
                       var p1 = this.p1;
                       var p2 = this.p2;
                       var p3 = this.p3;
-                      return out.set(CubicBezier(t, p0.x, p1.x, p2.x, p3.x), CubicBezier(t, p0.y, p1.y, p2.y, p3.y));
+                      return out.set(CubicBezier(t2, p0.x, p1.x, p2.x, p3.x), CubicBezier(t2, p0.y, p1.y, p2.y, p3.y));
                     },
                     /**
                      * Draws this curve to the specified graphics object.
@@ -9877,15 +9877,15 @@
                       }
                       this.needsUpdate = false;
                       var cache = [];
-                      var current;
+                      var current2;
                       var last = this.getPoint(0, this._tmpVec2A);
                       var sum = 0;
                       cache.push(0);
                       for (var p = 1; p <= divisions; p++) {
-                        current = this.getPoint(p / divisions, this._tmpVec2B);
-                        sum += current.distance(last);
+                        current2 = this.getPoint(p / divisions, this._tmpVec2B);
+                        sum += current2.distance(last);
                         cache.push(sum);
-                        last.copy(current);
+                        last.copy(current2);
                       }
                       this.cacheArcLengths = cache;
                       return cache;
@@ -9906,8 +9906,8 @@
                      * @return {Phaser.Math.Vector2} The point.
                      */
                     getPointAt: function(u, out) {
-                      var t = this.getUtoTmapping(u);
-                      return this.getPoint(t, out);
+                      var t2 = this.getUtoTmapping(u);
+                      return this.getPoint(t2, out);
                     },
                     // Get sequence of points using getPoint( t )
                     /**
@@ -9995,8 +9995,8 @@
                         }
                       }
                       for (var d = 0; d <= divisions; d++) {
-                        var t = this.getUtoTmapping(d / divisions, null, divisions);
-                        out.push(this.getPoint(t));
+                        var t2 = this.getUtoTmapping(d / divisions, null, divisions);
+                        out.push(this.getPoint(t2));
                       }
                       return out;
                     },
@@ -10034,21 +10034,21 @@
                      *
                      * @return {Phaser.Math.Vector2} Vector approximating the tangent line at the point t (delta +/- 0.0001)
                      */
-                    getTangent: function(t, out) {
+                    getTangent: function(t2, out) {
                       if (out === void 0) {
                         out = new Vector2();
                       }
                       var delta = 1e-4;
-                      var t1 = t - delta;
-                      var t2 = t + delta;
+                      var t1 = t2 - delta;
+                      var t22 = t2 + delta;
                       if (t1 < 0) {
                         t1 = 0;
                       }
-                      if (t2 > 1) {
-                        t2 = 1;
+                      if (t22 > 1) {
+                        t22 = 1;
                       }
                       this.getPoint(t1, this._tmpVec2A);
-                      this.getPoint(t2, out);
+                      this.getPoint(t22, out);
                       return out.subtract(this._tmpVec2A).normalize();
                     },
                     /**
@@ -10065,8 +10065,8 @@
                      * @return {Phaser.Math.Vector2} The tangent vector.
                      */
                     getTangentAt: function(u, out) {
-                      var t = this.getUtoTmapping(u);
-                      return this.getTangent(t, out);
+                      var t2 = this.getUtoTmapping(u);
+                      return this.getTangent(t2, out);
                     },
                     /**
                      * Given a distance in pixels, get a t to find p.
@@ -10241,7 +10241,7 @@
                      *
                      * @return {Phaser.Math.Vector2} The coordinates of the point on the curve. If an `out` object was given this will be returned.
                      */
-                    getPoint: function(t, out) {
+                    getPoint: function(t2, out) {
                       if (out === void 0) {
                         out = new Vector2();
                       }
@@ -10268,7 +10268,7 @@
                           deltaAngle = deltaAngle - twoPi;
                         }
                       }
-                      var angle = this._startAngle + t * deltaAngle;
+                      var angle = this._startAngle + t2 * deltaAngle;
                       var x = this.p0.x + this._xRadius * Math.cos(angle);
                       var y = this.p0.y + this._yRadius * Math.sin(angle);
                       if (this._rotation !== 0) {
@@ -10645,14 +10645,14 @@
                      *
                      * @return {Phaser.Math.Vector2} The coordinates of the point on the curve. If an `out` object was given this will be returned.
                      */
-                    getPoint: function(t, out) {
+                    getPoint: function(t2, out) {
                       if (out === void 0) {
                         out = new Vector2();
                       }
-                      if (t === 1) {
+                      if (t2 === 1) {
                         return out.copy(this.p1);
                       }
-                      out.copy(this.p1).subtract(this.p0).scale(t).add(this.p0);
+                      out.copy(this.p1).subtract(this.p0).scale(t2).add(this.p0);
                       return out;
                     },
                     // Line curve is linear, so we can overwrite default getPointAt
@@ -10685,7 +10685,7 @@
                      *
                      * @return {Phaser.Math.Vector2} The tangent vector.
                      */
-                    getTangent: function(t, out) {
+                    getTangent: function(t2, out) {
                       if (out === void 0) {
                         out = new Vector2();
                       }
@@ -10705,16 +10705,16 @@
                      * @return {number} The equidistant value.
                      */
                     getUtoTmapping: function(u, distance, divisions) {
-                      var t;
+                      var t2;
                       if (distance) {
                         var arcLengths = this.getLengths(divisions);
                         var lineLength = arcLengths[arcLengths.length - 1];
                         var targetLineLength = Math.min(distance, lineLength);
-                        t = targetLineLength / lineLength;
+                        t2 = targetLineLength / lineLength;
                       } else {
-                        t = u;
+                        t2 = u;
                       }
-                      return t;
+                      return t2;
                     },
                     //  Override default Curve.draw because this is better than calling getPoints on a line!
                     /**
@@ -10830,7 +10830,7 @@
                      *
                      * @return {Phaser.Math.Vector2} The coordinates of the point on the curve. If an `out` object was given this will be returned.
                      */
-                    getPoint: function(t, out) {
+                    getPoint: function(t2, out) {
                       if (out === void 0) {
                         out = new Vector2();
                       }
@@ -10838,8 +10838,8 @@
                       var p1 = this.p1;
                       var p2 = this.p2;
                       return out.set(
-                        QuadraticBezierInterpolation(t, p0.x, p1.x, p2.x),
-                        QuadraticBezierInterpolation(t, p0.y, p1.y, p2.y)
+                        QuadraticBezierInterpolation(t2, p0.x, p1.x, p2.x),
+                        QuadraticBezierInterpolation(t2, p0.y, p1.y, p2.y)
                       );
                     },
                     /**
@@ -11009,12 +11009,12 @@
                      *
                      * @return {Phaser.Math.Vector2} The coordinates of the point on the curve. If an `out` object was given this will be returned.
                      */
-                    getPoint: function(t, out) {
+                    getPoint: function(t2, out) {
                       if (out === void 0) {
                         out = new Vector2();
                       }
                       var points = this.points;
-                      var point = (points.length - 1) * t;
+                      var point = (points.length - 1) * t2;
                       var intPoint = Math.floor(point);
                       var weight = point - intPoint;
                       var p0 = points[intPoint === 0 ? intPoint : intPoint - 1];
@@ -11089,7 +11089,7 @@
                      *
                      * @return {Phaser.Math.Vector2} The coordinates of the point on the curve. If an `out` object was given this will be returned.
                      */
-                    getPoint: function(t, out) {
+                    getPoint: function(t2, out) {
                       if (out === void 0) {
                         out = new Vector2();
                       }
@@ -11462,8 +11462,8 @@
                      *
                      * @return {?Phaser.Curves.Curve} The Curve that is part of this Path at a given location, or `null` if no curve was found.
                      */
-                    getCurveAt: function(t) {
-                      var d = t * this.getLength();
+                    getCurveAt: function(t2) {
+                      var d = t2 * this.getLength();
                       var curveLengths = this.getCurveLengths();
                       var i = 0;
                       while (i < curveLengths.length) {
@@ -11535,11 +11535,11 @@
                      *
                      * @return {?Phaser.Math.Vector2} The modified `out` object, or a new `Vector2` if none was provided.
                      */
-                    getPoint: function(t, out) {
+                    getPoint: function(t2, out) {
                       if (out === void 0) {
                         out = new Vector2();
                       }
-                      var d = t * this.getLength();
+                      var d = t2 * this.getLength();
                       var curveLengths = this.getCurveLengths();
                       var i = 0;
                       while (i < curveLengths.length) {
@@ -11668,11 +11668,11 @@
                      *
                      * @return {Phaser.Math.Vector2} Vector approximating the tangent line at the point t (delta +/- 0.0001)
                      */
-                    getTangent: function(t, out) {
+                    getTangent: function(t2, out) {
                       if (out === void 0) {
                         out = new Vector2();
                       }
-                      var d = t * this.getLength();
+                      var d = t2 * this.getLength();
                       var curveLengths = this.getCurveLengths();
                       var i = 0;
                       while (i < curveLengths.length) {
@@ -15427,11 +15427,11 @@
                       return colors;
                     } else {
                       var out = [];
-                      var t = 0;
+                      var t2 = 0;
                       var inc = 1024 / limit;
                       for (i = 0; i < limit; i++) {
-                        out.push(colors[Math.floor(t)]);
-                        t += inc;
+                        out.push(colors[Math.floor(t2)]);
+                        t2 += inc;
                       }
                       return out;
                     }
@@ -15594,21 +15594,21 @@
               89528: (
                 /***/
                 ((module2) => {
-                  var HueToComponent = function(p, q, t) {
-                    if (t < 0) {
-                      t += 1;
+                  var HueToComponent = function(p, q, t2) {
+                    if (t2 < 0) {
+                      t2 += 1;
                     }
-                    if (t > 1) {
-                      t -= 1;
+                    if (t2 > 1) {
+                      t2 -= 1;
                     }
-                    if (t < 1 / 6) {
-                      return p + (q - p) * 6 * t;
+                    if (t2 < 1 / 6) {
+                      return p + (q - p) * 6 * t2;
                     }
-                    if (t < 1 / 2) {
+                    if (t2 < 1 / 2) {
                       return q;
                     }
-                    if (t < 2 / 3) {
-                      return p + (q - p) * (2 / 3 - t) * 6;
+                    if (t2 < 2 / 3) {
+                      return p + (q - p) * (2 / 3 - t2) * 6;
                     }
                     return p;
                   };
@@ -15665,10 +15665,10 @@
                     if (index === void 0) {
                       index = 0;
                     }
-                    var t = index / length;
-                    var r = Linear(r1, r2, t);
-                    var g = Linear(g1, g2, t);
-                    var b = Linear(b1, b2, t);
+                    var t2 = index / length;
+                    var r = Linear(r1, r2, t2);
+                    var g = Linear(g1, g2, t2);
+                    var b = Linear(b1, b2, t2);
                     return {
                       r,
                       g,
@@ -15822,8 +15822,8 @@
                   var ObjectToColor = __webpack_require__2(68957);
                   var RGBStringToColor = __webpack_require__2(87388);
                   var ValueToColor = function(input) {
-                    var t = typeof input;
-                    switch (t) {
+                    var t2 = typeof input;
+                    switch (t2) {
                       case "string":
                         if (input.substr(0, 3).toLowerCase() === "rgb") {
                           return RGBStringToColor(input);
@@ -16103,18 +16103,18 @@
                       renderer.maskStack.pop();
                       renderer.maskCount--;
                       renderer.flush();
-                      var current = renderer.currentMask;
+                      var current2 = renderer.currentMask;
                       if (renderer.maskStack.length === 0) {
-                        current.mask = null;
+                        current2.mask = null;
                         gl.disable(gl.STENCIL_TEST);
                       } else {
                         var prev = renderer.maskStack[renderer.maskStack.length - 1];
                         prev.mask.applyStencil(renderer, prev.camera, false);
                         if (renderer.currentCameraMask.mask !== prev.mask) {
-                          current.mask = prev.mask;
-                          current.camera = prev.camera;
+                          current2.mask = prev.mask;
+                          current2.camera = prev.camera;
                         } else {
-                          current.mask = null;
+                          current2.mask = null;
                         }
                       }
                     },
@@ -18826,7 +18826,7 @@
                     var lines;
                     var words = [];
                     var characters = [];
-                    var current = null;
+                    var current2 = null;
                     var measureTextWidth = function(text2, fontData) {
                       var width = 0;
                       for (var i2 = 0; i2 < text2.length; i2++) {
@@ -18875,16 +18875,16 @@
                     for (i = 0; i < textLength; i++) {
                       charCode = text.charCodeAt(i);
                       if (charCode === 10) {
-                        if (current !== null) {
+                        if (current2 !== null) {
                           words.push({
-                            word: current.word,
-                            i: current.i,
-                            x: current.x * sx,
-                            y: current.y * sy,
-                            w: current.w * sx,
-                            h: current.h * sy
+                            word: current2.word,
+                            i: current2.i,
+                            x: current2.x * sx,
+                            y: current2.y * sy,
+                            w: current2.w * sx,
+                            h: current2.h * sy
                           });
-                          current = null;
+                          current2 = null;
                         }
                         lastGlyph = null;
                         lineWidths[currentLine] = currentLineWidth;
@@ -18926,23 +18926,23 @@
                       }
                       var charWidth = glyph.xOffset + glyph.xAdvance + (kerningOffset !== void 0 ? kerningOffset : 0);
                       if (charCode === wordWrapCharCode) {
-                        if (current !== null) {
+                        if (current2 !== null) {
                           words.push({
-                            word: current.word,
-                            i: current.i,
-                            x: current.x * sx,
-                            y: current.y * sy,
-                            w: current.w * sx,
-                            h: current.h * sy
+                            word: current2.word,
+                            i: current2.i,
+                            x: current2.x * sx,
+                            y: current2.y * sy,
+                            w: current2.w * sx,
+                            h: current2.h * sy
                           });
-                          current = null;
+                          current2 = null;
                         }
                       } else {
-                        if (current === null) {
-                          current = { word: "", i: charIndex, x: xAdvance, y: yAdvance, w: 0, h: lineHeight };
+                        if (current2 === null) {
+                          current2 = { word: "", i: charIndex, x: xAdvance, y: yAdvance, w: 0, h: lineHeight };
                         }
-                        current.word = current.word.concat(text[i]);
-                        current.w += charWidth;
+                        current2.word = current2.word.concat(text[i]);
+                        current2.w += charWidth;
                       }
                       characters.push({
                         i: charIndex,
@@ -18965,14 +18965,14 @@
                       currentLineWidth = gw * scale;
                       charIndex++;
                     }
-                    if (current !== null) {
+                    if (current2 !== null) {
                       words.push({
-                        word: current.word,
-                        i: current.i,
-                        x: current.x * sx,
-                        y: current.y * sy,
-                        w: current.w * sx,
-                        h: current.h * sy
+                        word: current2.word,
+                        i: current2.i,
+                        x: current2.x * sx,
+                        y: current2.y * sy,
+                        w: current2.w * sx,
+                        h: current2.h * sy
                       });
                     }
                     lineWidths[currentLine] = currentLineWidth;
@@ -35200,7 +35200,7 @@
                      */
                     setMethods: function() {
                       var value = this.propertyValue;
-                      var current = value;
+                      var current2 = value;
                       var onEmit = this.defaultEmit;
                       var onUpdate = this.defaultUpdate;
                       if (this.method === 9) {
@@ -35209,7 +35209,7 @@
                         this.interpolation = GetInterpolationFunction("linear");
                         onEmit = this.easedValueEmit;
                         onUpdate = this.easeValueUpdate;
-                        current = value[0];
+                        current2 = value[0];
                         this.active = true;
                         this.r.length = 0;
                         this.g.length = 0;
@@ -35223,7 +35223,7 @@
                       }
                       this.onEmit = onEmit;
                       this.onUpdate = onUpdate;
-                      this.current = current;
+                      this.current = current2;
                       return this;
                     },
                     /**
@@ -35269,14 +35269,14 @@
                      *
                      * @return {number} The new value of the property.
                      */
-                    easeValueUpdate: function(particle, key, t) {
-                      var v = this.ease(t);
+                    easeValueUpdate: function(particle, key, t2) {
+                      var v = this.ease(t2);
                       var r = this.interpolation(this.r, v);
                       var g = this.interpolation(this.g, v);
                       var b = this.interpolation(this.b, v);
-                      var current = GetColor(r, g, b);
-                      this.current = current;
-                      return current;
+                      var current2 = GetColor(r, g, b);
+                      this.current = current2;
+                      return current2;
                     }
                   });
                   module2.exports = EmitterColorOp;
@@ -35371,7 +35371,7 @@
                      * @return {this} This Emitter Op object.
                      */
                     onChange: function(value) {
-                      var current;
+                      var current2;
                       switch (this.method) {
                         //  Number
                         //  Custom Callback (onEmit only)
@@ -35379,19 +35379,19 @@
                         case 1:
                         case 3:
                         case 8:
-                          current = value;
+                          current2 = value;
                           break;
                         //  Random Array
                         case 2:
                           if (this.propertyValue.indexOf(value) >= 0) {
-                            current = value;
+                            current2 = value;
                           }
                           break;
                         //  Stepped start/end
                         case 4:
                           var step = (this.end - this.start) / this.steps;
-                          current = SnapTo(value, step);
-                          this.counter = current;
+                          current2 = SnapTo(value, step);
+                          this.counter = current2;
                           break;
                         //  Eased start/end
                         //  min/max (random float or int)
@@ -35399,14 +35399,14 @@
                         case 5:
                         case 6:
                         case 7:
-                          current = Clamp(value, this.start, this.end);
+                          current2 = Clamp(value, this.start, this.end);
                           break;
                         //  Interpolation
                         case 9:
-                          current = this.start[0];
+                          current2 = this.start[0];
                           break;
                       }
-                      this.current = current;
+                      this.current = current2;
                       return this;
                     },
                     /**
@@ -35423,14 +35423,14 @@
                       if (value === null) {
                         return 0;
                       }
-                      var t = typeof value;
-                      if (t === "number") {
+                      var t2 = typeof value;
+                      if (t2 === "number") {
                         return 1;
                       } else if (Array.isArray(value)) {
                         return 2;
-                      } else if (t === "function") {
+                      } else if (t2 === "function") {
                         return 3;
-                      } else if (t === "object") {
+                      } else if (t2 === "object") {
                         if (this.hasBoth(value, "start", "end")) {
                           if (this.has(value, "steps")) {
                             return 4;
@@ -35462,7 +35462,7 @@
                      */
                     setMethods: function() {
                       var value = this.propertyValue;
-                      var current = value;
+                      var current2 = value;
                       var onEmit = this.defaultEmit;
                       var onUpdate = this.defaultUpdate;
                       switch (this.method) {
@@ -35473,13 +35473,13 @@
                         //  Random Array
                         case 2:
                           onEmit = this.randomStaticValueEmit;
-                          current = value[0];
+                          current2 = value[0];
                           break;
                         //  Custom Callback (onEmit only)
                         case 3:
                           this._onEmit = value;
                           onEmit = this.proxyEmit;
-                          current = this.defaultValue;
+                          current2 = this.defaultValue;
                           break;
                         //  Stepped start/end
                         case 4:
@@ -35490,7 +35490,7 @@
                           this.yoyo = this.has(value, "yoyo") ? value.yoyo : false;
                           this.direction = 0;
                           onEmit = this.steppedEmit;
-                          current = this.start;
+                          current2 = this.start;
                           break;
                         //  Eased start/end
                         case 5:
@@ -35500,14 +35500,14 @@
                           this.ease = GetEaseFunction(easeType, value.easeParams);
                           onEmit = this.has(value, "random") && value.random ? this.randomRangedValueEmit : this.easedValueEmit;
                           onUpdate = this.easeValueUpdate;
-                          current = this.start;
+                          current2 = this.start;
                           break;
                         //  min/max (random float or int)
                         case 6:
                           this.start = value.min;
                           this.end = value.max;
                           onEmit = this.has(value, "int") && value.int ? this.randomRangedIntEmit : this.randomRangedValueEmit;
-                          current = this.start;
+                          current2 = this.start;
                           break;
                         //  Random object (random integer)
                         case 7:
@@ -35517,7 +35517,7 @@
                             this.end = rnd[1];
                           }
                           onEmit = this.randomRangedIntEmit;
-                          current = this.start;
+                          current2 = this.start;
                           break;
                         //  Custom onEmit and/or onUpdate callbacks
                         case 8:
@@ -35525,7 +35525,7 @@
                           this._onUpdate = this.has(value, "onUpdate") ? value.onUpdate : this.defaultUpdate;
                           onEmit = this.proxyEmit;
                           onUpdate = this.proxyUpdate;
-                          current = this.defaultValue;
+                          current2 = this.defaultValue;
                           break;
                         //  Interpolation
                         case 9:
@@ -35535,12 +35535,12 @@
                           this.interpolation = GetInterpolationFunction(value.interpolation);
                           onEmit = this.easedValueEmit;
                           onUpdate = this.easeValueUpdate;
-                          current = this.start[0];
+                          current2 = this.start[0];
                           break;
                       }
                       this.onEmit = onEmit;
                       this.onUpdate = onUpdate;
-                      this.current = current;
+                      this.current = current2;
                       return this;
                     },
                     /**
@@ -35611,7 +35611,7 @@
                      *
                      * @return {number} The new value of the property.
                      */
-                    defaultUpdate: function(particle, key, t, value) {
+                    defaultUpdate: function(particle, key, t2, value) {
                       return value;
                     },
                     /**
@@ -35648,8 +35648,8 @@
                      *
                      * @return {number} The new value of the property.
                      */
-                    proxyUpdate: function(particle, key, t, value) {
-                      var result = this._onUpdate(particle, key, t, value);
+                    proxyUpdate: function(particle, key, t2, value) {
+                      var result = this._onUpdate(particle, key, t2, value);
                       this.current = result;
                       return result;
                     },
@@ -35741,8 +35741,8 @@
                      * @return {number} The new value of the property.
                      */
                     steppedEmit: function() {
-                      var current = this.counter;
-                      var next = current;
+                      var current2 = this.counter;
+                      var next = current2;
                       var step = (this.end - this.start) / this.steps;
                       if (this.yoyo) {
                         var over;
@@ -35765,8 +35765,8 @@
                       } else {
                         this.counter = Wrap(next + step, this.start, this.end);
                       }
-                      this.current = current;
-                      return current;
+                      this.current = current2;
+                      return current2;
                     },
                     /**
                      * An `onEmit` callback for an eased property.
@@ -35804,17 +35804,17 @@
                      *
                      * @return {number} The new value of the property.
                      */
-                    easeValueUpdate: function(particle, key, t) {
+                    easeValueUpdate: function(particle, key, t2) {
                       var data = particle.data[key];
-                      var current;
-                      var v = this.ease(t);
+                      var current2;
+                      var v = this.ease(t2);
                       if (this.interpolation) {
-                        current = this.interpolation(this.start, v);
+                        current2 = this.interpolation(this.start, v);
                       } else {
-                        current = (data.max - data.min) * v + data.min;
+                        current2 = (data.max - data.min) * v + data.min;
                       }
-                      this.current = current;
-                      return current;
+                      this.current = current2;
+                      return current2;
                     },
                     /**
                      * Destroys this EmitterOp instance and all of its references.
@@ -36197,35 +36197,35 @@
                       }
                       var emitter = this.emitter;
                       var ops = emitter.ops;
-                      var t = 1 - this.lifeCurrent / this.life;
-                      this.lifeT = t;
-                      this.x = ops.x.onUpdate(this, "x", t, this.x);
-                      this.y = ops.y.onUpdate(this, "y", t, this.y);
+                      var t2 = 1 - this.lifeCurrent / this.life;
+                      this.lifeT = t2;
+                      this.x = ops.x.onUpdate(this, "x", t2, this.x);
+                      this.y = ops.y.onUpdate(this, "y", t2, this.y);
                       if (emitter.moveTo) {
-                        var mx = ops.moveToX.onUpdate(this, "moveToX", t, emitter.moveToX);
-                        var my = ops.moveToY.onUpdate(this, "moveToY", t, emitter.moveToY);
+                        var mx = ops.moveToX.onUpdate(this, "moveToX", t2, emitter.moveToX);
+                        var my = ops.moveToY.onUpdate(this, "moveToY", t2, emitter.moveToY);
                         var lifeS = this.lifeCurrent / 1e3;
                         this.velocityX = (mx - this.x) / lifeS;
                         this.velocityY = (my - this.y) / lifeS;
                       }
-                      this.computeVelocity(emitter, delta, step, processors, t);
-                      this.scaleX = ops.scaleX.onUpdate(this, "scaleX", t, this.scaleX);
+                      this.computeVelocity(emitter, delta, step, processors, t2);
+                      this.scaleX = ops.scaleX.onUpdate(this, "scaleX", t2, this.scaleX);
                       if (ops.scaleY.active) {
-                        this.scaleY = ops.scaleY.onUpdate(this, "scaleY", t, this.scaleY);
+                        this.scaleY = ops.scaleY.onUpdate(this, "scaleY", t2, this.scaleY);
                       } else {
                         this.scaleY = this.scaleX;
                       }
-                      this.angle = ops.rotate.onUpdate(this, "rotate", t, this.angle);
+                      this.angle = ops.rotate.onUpdate(this, "rotate", t2, this.angle);
                       this.rotation = DegToRad(this.angle);
                       if (emitter.getDeathZone(this)) {
                         this.lifeCurrent = 0;
                         return true;
                       }
-                      this.alpha = Clamp(ops.alpha.onUpdate(this, "alpha", t, this.alpha), 0, 1);
+                      this.alpha = Clamp(ops.alpha.onUpdate(this, "alpha", t2, this.alpha), 0, 1);
                       if (ops.color.active) {
-                        this.tint = ops.color.onUpdate(this, "color", t, this.tint);
+                        this.tint = ops.color.onUpdate(this, "color", t2, this.tint);
                       } else {
-                        this.tint = ops.tint.onUpdate(this, "tint", t, this.tint);
+                        this.tint = ops.tint.onUpdate(this, "tint", t2, this.tint);
                       }
                       this.lifeCurrent -= delta;
                       return this.lifeCurrent <= 0 && this.holdCurrent <= 0;
@@ -36244,15 +36244,15 @@
                      * @param {Phaser.GameObjects.Particles.ParticleProcessor[]} processors - An array of all active Particle Processors.
                      * @param {number} t - The current normalized lifetime of the particle, between 0 (birth) and 1 (death).
                      */
-                    computeVelocity: function(emitter, delta, step, processors, t) {
+                    computeVelocity: function(emitter, delta, step, processors, t2) {
                       var ops = emitter.ops;
                       var vx = this.velocityX;
                       var vy = this.velocityY;
-                      var ax = ops.accelerationX.onUpdate(this, "accelerationX", t, this.accelerationX);
-                      var ay = ops.accelerationY.onUpdate(this, "accelerationY", t, this.accelerationY);
-                      var mx = ops.maxVelocityX.onUpdate(this, "maxVelocityX", t, this.maxVelocityX);
-                      var my = ops.maxVelocityY.onUpdate(this, "maxVelocityY", t, this.maxVelocityY);
-                      this.bounce = ops.bounce.onUpdate(this, "bounce", t, this.bounce);
+                      var ax = ops.accelerationX.onUpdate(this, "accelerationX", t2, this.accelerationX);
+                      var ay = ops.accelerationY.onUpdate(this, "accelerationY", t2, this.accelerationY);
+                      var mx = ops.maxVelocityX.onUpdate(this, "maxVelocityX", t2, this.maxVelocityX);
+                      var my = ops.maxVelocityY.onUpdate(this, "maxVelocityY", t2, this.maxVelocityY);
+                      this.bounce = ops.bounce.onUpdate(this, "bounce", t2, this.bounce);
                       vx += emitter.gravityX * step + ax * step;
                       vy += emitter.gravityY * step + ay * step;
                       vx = Clamp(vx, -mx, mx);
@@ -36265,7 +36265,7 @@
                       for (var i = 0; i < processors.length; i++) {
                         var processor = processors[i];
                         if (processor.active) {
-                          processor.update(this, delta, step, t);
+                          processor.update(this, delta, step, t2);
                         }
                       }
                     },
@@ -36801,13 +36801,13 @@
                     getFrame: function() {
                       var frames = this.frames;
                       var len = frames.length;
-                      var current;
+                      var current2;
                       if (len === 1) {
-                        current = frames[0];
+                        current2 = frames[0];
                       } else if (this.randomFrame) {
-                        current = GetRandom(frames);
+                        current2 = GetRandom(frames);
                       } else {
-                        current = frames[this.currentFrame];
+                        current2 = frames[this.currentFrame];
                         this.frameCounter++;
                         if (this.frameCounter === this.frameQuantity) {
                           this.frameCounter = 0;
@@ -36817,7 +36817,7 @@
                           }
                         }
                       }
-                      return this.texture.get(current);
+                      return this.texture.get(current2);
                     },
                     /**
                      * Sets a pattern for assigning texture frames to emitted particles. The `frames` configuration can be any of:
@@ -36847,13 +36847,13 @@
                       this.randomFrame = pickRandom;
                       this.frameQuantity = quantity;
                       this.currentFrame = 0;
-                      var t = typeof frames;
+                      var t2 = typeof frames;
                       this.frames.length = 0;
                       if (Array.isArray(frames)) {
                         this.frames = this.frames.concat(frames);
-                      } else if (t === "string" || t === "number") {
+                      } else if (t2 === "string" || t2 === "number") {
                         this.frames.push(frames);
-                      } else if (t === "object") {
+                      } else if (t2 === "object") {
                         var frameConfig = frames;
                         frames = GetFastValue(frameConfig, "frames", null);
                         if (frames) {
@@ -36924,13 +36924,13 @@
                       this.randomAnim = pickRandom;
                       this.animQuantity = quantity;
                       this.currentAnim = 0;
-                      var t = typeof anims;
+                      var t2 = typeof anims;
                       this.anims.length = 0;
                       if (Array.isArray(anims)) {
                         this.anims = this.anims.concat(anims);
-                      } else if (t === "string") {
+                      } else if (t2 === "string") {
                         this.anims.push(anims);
-                      } else if (t === "object") {
+                      } else if (t2 === "object") {
                         var animConfig = anims;
                         anims = GetFastValue(animConfig, "anims", null);
                         if (anims) {
@@ -51117,11 +51117,11 @@
                     if (out === void 0) {
                       out = new Point();
                     }
-                    var t = 2 * Math.PI * Math.random();
+                    var t2 = 2 * Math.PI * Math.random();
                     var u = Math.random() + Math.random();
                     var r = u > 1 ? 2 - u : u;
-                    var x = r * Math.cos(t);
-                    var y = r * Math.sin(t);
+                    var x = r * Math.cos(t2);
+                    var y = r * Math.sin(t2);
                     out.x = circle.x + x * circle.radius;
                     out.y = circle.y + y * circle.radius;
                     return out;
@@ -51937,29 +51937,29 @@
                     if (denom === 0) {
                       return null;
                     }
-                    var t;
+                    var t2;
                     var u;
                     var s;
                     if (isRay) {
-                      t = (dx1 * (y3 - y1) + dy1 * (x1 - x3)) / (dx2 * dy1 - dy2 * dx1);
+                      t2 = (dx1 * (y3 - y1) + dy1 * (x1 - x3)) / (dx2 * dy1 - dy2 * dx1);
                       if (dx1 !== 0) {
-                        u = (x3 + dx2 * t - x1) / dx1;
+                        u = (x3 + dx2 * t2 - x1) / dx1;
                       } else if (dy1 !== 0) {
-                        u = (y3 + dy2 * t - y1) / dy1;
+                        u = (y3 + dy2 * t2 - y1) / dy1;
                       } else {
                         return null;
                       }
-                      if (u < 0 || t < 0 || t > 1) {
+                      if (u < 0 || t2 < 0 || t2 > 1) {
                         return null;
                       }
                       s = u;
                     } else {
-                      t = ((x3 - x1) * dy2 - (y3 - y1) * dx2) / denom;
+                      t2 = ((x3 - x1) * dy2 - (y3 - y1) * dx2) / denom;
                       u = ((y1 - y3) * dx1 - (x1 - x3) * dy1) / denom;
-                      if (t < 0 || t > 1 || u < 0 || u > 1) {
+                      if (t2 < 0 || t2 > 1 || u < 0 || u > 1) {
                         return null;
                       }
-                      s = t;
+                      s = t2;
                     }
                     if (out === void 0) {
                       out = new Vector3();
@@ -51994,9 +51994,9 @@
                     tempIntersect.set();
                     var prev = points[points.length - 1];
                     for (var i = 0; i < points.length; i++) {
-                      var current = points[i];
-                      segment.setTo(prev.x, prev.y, current.x, current.y);
-                      prev = current;
+                      var current2 = points[i];
+                      segment.setTo(prev.x, prev.y, current2.x, current2.y);
+                      prev = current2;
                       if (GetLineToLine(line, segment, isRay, tempIntersect)) {
                         if (!closestIntersect || tempIntersect.z < out.z) {
                           out.copy(tempIntersect);
@@ -52353,29 +52353,29 @@
                     var by1 = rect.y;
                     var bx2 = rect.right;
                     var by2 = rect.bottom;
-                    var t = 0;
+                    var t2 = 0;
                     if (x1 >= bx1 && x1 <= bx2 && y1 >= by1 && y1 <= by2 || x2 >= bx1 && x2 <= bx2 && y2 >= by1 && y2 <= by2) {
                       return true;
                     }
                     if (x1 < bx1 && x2 >= bx1) {
-                      t = y1 + (y2 - y1) * (bx1 - x1) / (x2 - x1);
-                      if (t > by1 && t <= by2) {
+                      t2 = y1 + (y2 - y1) * (bx1 - x1) / (x2 - x1);
+                      if (t2 > by1 && t2 <= by2) {
                         return true;
                       }
                     } else if (x1 > bx2 && x2 <= bx2) {
-                      t = y1 + (y2 - y1) * (bx2 - x1) / (x2 - x1);
-                      if (t >= by1 && t <= by2) {
+                      t2 = y1 + (y2 - y1) * (bx2 - x1) / (x2 - x1);
+                      if (t2 >= by1 && t2 <= by2) {
                         return true;
                       }
                     }
                     if (y1 < by1 && y2 >= by1) {
-                      t = x1 + (x2 - x1) * (by1 - y1) / (y2 - y1);
-                      if (t >= bx1 && t <= bx2) {
+                      t2 = x1 + (x2 - x1) * (by1 - y1) / (y2 - y1);
+                      if (t2 >= bx1 && t2 <= bx2) {
                         return true;
                       }
                     } else if (y1 > by2 && y2 <= by2) {
-                      t = x1 + (x2 - x1) * (by2 - y1) / (y2 - y1);
-                      if (t >= bx1 && t <= bx2) {
+                      t2 = x1 + (x2 - x1) * (by2 - y1) / (y2 - y1);
+                      if (t2 >= bx1 && t2 <= bx2) {
                         return true;
                       }
                     }
@@ -53270,9 +53270,9 @@
                     if (out === void 0) {
                       out = new Point();
                     }
-                    var t = Math.random();
-                    out.x = line.x1 + t * (line.x2 - line.x1);
-                    out.y = line.y1 + t * (line.y2 - line.y1);
+                    var t2 = Math.random();
+                    out.x = line.x1 + t2 * (line.x2 - line.x1);
+                    out.y = line.y1 + t2 * (line.y2 - line.y1);
                     return out;
                   };
                   module2.exports = Random;
@@ -53790,8 +53790,8 @@
                         return this.getInCenter().x;
                       },
                       set: function(value) {
-                        var current = this.getInCenter();
-                        this.translate(value - current.x, 0);
+                        var current2 = this.getInCenter();
+                        this.translate(value - current2.x, 0);
                       }
                     },
                     /**
@@ -53806,8 +53806,8 @@
                         return this.getInCenter().y;
                       },
                       set: function(value) {
-                        var current = this.getInCenter();
-                        this.translate(0, value - current.y);
+                        var current2 = this.getInCenter();
+                        this.translate(0, value - current2.y);
                       }
                     },
                     /**
@@ -54830,15 +54830,15 @@
                 /***/
                 ((module2, __unused_webpack_exports, __webpack_require__2) => {
                   var Point = __webpack_require__2(2141);
-                  var Interpolate = function(pointA, pointB, t, out) {
-                    if (t === void 0) {
-                      t = 0;
+                  var Interpolate = function(pointA, pointB, t2, out) {
+                    if (t2 === void 0) {
+                      t2 = 0;
                     }
                     if (out === void 0) {
                       out = new Point();
                     }
-                    out.x = pointA.x + (pointB.x - pointA.x) * t;
-                    out.y = pointA.y + (pointB.y - pointA.y) * t;
+                    out.x = pointA.x + (pointB.x - pointA.x) * t2;
+                    out.y = pointA.y + (pointB.y - pointA.y) * t2;
                     return out;
                   };
                   module2.exports = Interpolate;
@@ -55728,13 +55728,13 @@
                   function getSqSegDist(p, p1, p2) {
                     var x = p1.x, y = p1.y, dx = p2.x - x, dy = p2.y - y;
                     if (dx !== 0 || dy !== 0) {
-                      var t = ((p.x - x) * dx + (p.y - y) * dy) / (dx * dx + dy * dy);
-                      if (t > 1) {
+                      var t2 = ((p.x - x) * dx + (p.y - y) * dy) / (dx * dx + dy * dy);
+                      if (t2 > 1) {
                         x = p2.x;
                         y = p2.y;
-                      } else if (t > 0) {
-                        x += dx * t;
-                        y += dy * t;
+                      } else if (t2 > 0) {
+                        x += dx * t2;
+                        y += dy * t2;
                       }
                     }
                     dx = p.x - x;
@@ -58710,17 +58710,17 @@
                       if (toRemove === 0 && toInsert === 0) {
                         return;
                       }
-                      var current = this._list;
+                      var current2 = this._list;
                       for (var i = 0; i < toRemove; i++) {
                         var gameObject = removeList[i];
-                        var index = current.indexOf(gameObject);
+                        var index = current2.indexOf(gameObject);
                         if (index > -1) {
-                          current.splice(index, 1);
+                          current2.splice(index, 1);
                           this.clear(gameObject, true);
                         }
                       }
                       this._pendingRemoval.length = 0;
-                      this._list = current.concat(insertList.splice(0));
+                      this._list = current2.concat(insertList.splice(0));
                     },
                     /**
                      * Checks to see if the Input Manager, this plugin and the Scene to which it belongs are all active and input enabled.
@@ -61447,8 +61447,8 @@
                       var curX = this.position.x;
                       var curY = this.position.y;
                       for (var i = 0; i < steps; i++) {
-                        var t = 1 / steps * i;
-                        out[i] = { x: SmoothStepInterpolation(t, prevX, curX), y: SmoothStepInterpolation(t, prevY, curY) };
+                        var t2 = 1 / steps * i;
+                        out[i] = { x: SmoothStepInterpolation(t2, prevX, curX), y: SmoothStepInterpolation(t2, prevY, curY) };
                       }
                       return out;
                     },
@@ -64205,9 +64205,9 @@
                         duration = 0;
                       }
                       if (this.enabled && key.isDown) {
-                        var t = SnapFloor(this.time - key.timeDown, duration);
-                        if (t > key._tick) {
-                          key._tick = t;
+                        var t2 = SnapFloor(this.time - key.timeDown, duration);
+                        if (t2 > key._tick) {
+                          key._tick = t2;
                           return true;
                         }
                       }
@@ -64613,8 +64613,8 @@
                     if (duration === void 0) {
                       duration = 50;
                     }
-                    var current = key.plugin.game.loop.time - key.timeDown;
-                    return key.isDown && current < duration;
+                    var current2 = key.plugin.game.loop.time - key.timeDown;
+                    return key.isDown && current2 < duration;
                   };
                   module2.exports = DownDuration;
                 })
@@ -65627,8 +65627,8 @@
                     if (duration === void 0) {
                       duration = 50;
                     }
-                    var current = key.plugin.game.loop.time - key.timeUp;
-                    return key.isUp && current < duration;
+                    var current2 = key.plugin.game.loop.time - key.timeUp;
+                    return key.isUp && current2 < duration;
                   };
                   module2.exports = UpDuration;
                 })
@@ -68590,8 +68590,8 @@
                         var pos = file.key.indexOf("_");
                         var key = file.key.substr(pos + 1);
                         var image = file.data;
-                        for (var t = 0; t < json.data.textures.length; t++) {
-                          var item = json.data.textures[t];
+                        for (var t2 = 0; t2 < json.data.textures.length; t2++) {
+                          var item = json.data.textures[t2];
                           if (item.image === key) {
                             if (entry.type === "PVR") {
                               textureData = PVRParser(image);
@@ -69601,8 +69601,8 @@
                           var pos = file.key.indexOf("_");
                           var key = file.key.substr(pos + 1);
                           var image = file.data;
-                          for (var t = 0; t < fileJSON.data.textures.length; t++) {
-                            var item = fileJSON.data.textures[t];
+                          for (var t2 = 0; t2 < fileJSON.data.textures.length; t2++) {
+                            var item = fileJSON.data.textures[t2];
                             if (item.image === key) {
                               images.push(image);
                               data.push(item);
@@ -70880,12 +70880,12 @@
               87842: (
                 /***/
                 ((module2) => {
-                  var CatmullRom = function(t, p0, p1, p2, p3) {
+                  var CatmullRom = function(t2, p0, p1, p2, p3) {
                     var v0 = (p2 - p0) * 0.5;
                     var v1 = (p3 - p1) * 0.5;
-                    var t2 = t * t;
-                    var t3 = t * t2;
-                    return (2 * p1 - 2 * p2 + v0 + v1) * t3 + (-3 * p1 + 3 * p2 - 2 * v0 - v1) * t2 + v0 * t + p1;
+                    var t22 = t2 * t2;
+                    var t3 = t2 * t22;
+                    return (2 * p1 - 2 * p2 + v0 + v1) * t3 + (-3 * p1 + 3 * p2 - 2 * v0 - v1) * t22 + v0 * t2 + p1;
                   };
                   module2.exports = CatmullRom;
                 })
@@ -71215,8 +71215,8 @@
               28915: (
                 /***/
                 ((module2) => {
-                  var Linear = function(p0, p1, t) {
-                    return (p1 - p0) * t + p0;
+                  var Linear = function(p0, p1, t2) {
+                    return (p1 - p0) * t2 + p0;
                   };
                   module2.exports = Linear;
                 })
@@ -71225,11 +71225,11 @@
               94908: (
                 /***/
                 ((module2) => {
-                  var LinearXY = function(vector1, vector2, t) {
-                    if (t === void 0) {
-                      t = 0;
+                  var LinearXY = function(vector1, vector2, t2) {
+                    if (t2 === void 0) {
+                      t2 = 0;
                     }
-                    return vector1.clone().lerp(vector2, t);
+                    return vector1.clone().lerp(vector2, t2);
                   };
                   module2.exports = LinearXY;
                 })
@@ -72357,12 +72357,12 @@
                     makeRotationAxis: function(axis, angle) {
                       var c = Math.cos(angle);
                       var s = Math.sin(angle);
-                      var t = 1 - c;
+                      var t2 = 1 - c;
                       var x = axis.x;
                       var y = axis.y;
                       var z = axis.z;
-                      var tx = t * x;
-                      var ty = t * y;
+                      var tx = t2 * x;
+                      var ty = t2 * y;
                       return this.setValues(
                         tx * x + c,
                         tx * y - s * z,
@@ -72374,7 +72374,7 @@
                         0,
                         tx * z - s * y,
                         ty * z + s * x,
-                        t * z * z + c,
+                        t2 * z * z + c,
                         0,
                         0,
                         0,
@@ -72408,7 +72408,7 @@
                       z *= len;
                       var s = Math.sin(rad);
                       var c = Math.cos(rad);
-                      var t = 1 - c;
+                      var t2 = 1 - c;
                       var a00 = a[0];
                       var a01 = a[1];
                       var a02 = a[2];
@@ -72425,15 +72425,15 @@
                       var a31 = a[13];
                       var a32 = a[14];
                       var a33 = a[15];
-                      var b00 = x * x * t + c;
-                      var b01 = y * x * t + z * s;
-                      var b02 = z * x * t - y * s;
-                      var b10 = x * y * t - z * s;
-                      var b11 = y * y * t + c;
-                      var b12 = z * y * t + x * s;
-                      var b20 = x * z * t + y * s;
-                      var b21 = y * z * t - x * s;
-                      var b22 = z * z * t + c;
+                      var b00 = x * x * t2 + c;
+                      var b01 = y * x * t2 + z * s;
+                      var b02 = z * x * t2 - y * s;
+                      var b10 = x * y * t2 - z * s;
+                      var b11 = y * y * t2 + c;
+                      var b12 = z * y * t2 + x * s;
+                      var b20 = x * z * t2 + y * s;
+                      var b21 = y * z * t2 - x * s;
+                      var b22 = z * z * t2 + c;
                       return this.setValues(
                         a00 * b00 + a10 * b01 + a20 * b02,
                         a01 * b00 + a11 * b01 + a21 * b02,
@@ -73457,19 +73457,19 @@
                      *
                      * @return {Phaser.Math.Quaternion} This Quaternion.
                      */
-                    lerp: function(v, t) {
-                      if (t === void 0) {
-                        t = 0;
+                    lerp: function(v, t2) {
+                      if (t2 === void 0) {
+                        t2 = 0;
                       }
                       var ax = this.x;
                       var ay = this.y;
                       var az = this.z;
                       var aw = this.w;
                       return this.set(
-                        ax + t * (v.x - ax),
-                        ay + t * (v.y - ay),
-                        az + t * (v.z - az),
-                        aw + t * (v.w - aw)
+                        ax + t2 * (v.x - ax),
+                        ay + t2 * (v.y - ay),
+                        az + t2 * (v.z - az),
+                        aw + t2 * (v.w - aw)
                       );
                     },
                     /**
@@ -73596,7 +73596,7 @@
                      *
                      * @return {Phaser.Math.Quaternion} This Quaternion.
                      */
-                    slerp: function(b, t) {
+                    slerp: function(b, t2) {
                       var ax = this.x;
                       var ay = this.y;
                       var az = this.z;
@@ -73613,13 +73613,13 @@
                         bz = -bz;
                         bw = -bw;
                       }
-                      var scale0 = 1 - t;
-                      var scale1 = t;
+                      var scale0 = 1 - t2;
+                      var scale1 = t2;
                       if (1 - cosom > EPSILON) {
                         var omega = Math.acos(cosom);
                         var sinom = Math.sin(omega);
-                        scale0 = Math.sin((1 - t) * omega) / sinom;
-                        scale1 = Math.sin(t * omega) / sinom;
+                        scale0 = Math.sin((1 - t2) * omega) / sinom;
+                        scale1 = Math.sin(t2 * omega) / sinom;
                       }
                       return this.set(
                         scale0 * ax + scale1 * bx,
@@ -74048,9 +74048,9 @@
                 /***/
                 ((module2) => {
                   var RotateAroundDistance = function(point, x, y, angle, distance) {
-                    var t = angle + Math.atan2(point.y - y, point.x - x);
-                    point.x = x + distance * Math.cos(t);
-                    point.y = y + distance * Math.sin(t);
+                    var t2 = angle + Math.atan2(point.y - y, point.x - x);
+                    point.x = x + distance * Math.cos(t2);
+                    point.y = y + distance * Math.sin(t2);
                     return point;
                   };
                   module2.exports = RotateAroundDistance;
@@ -74646,14 +74646,14 @@
                      *
                      * @return {Phaser.Math.Vector2} This Vector2.
                      */
-                    lerp: function(src, t) {
-                      if (t === void 0) {
-                        t = 0;
+                    lerp: function(src, t2) {
+                      if (t2 === void 0) {
+                        t2 = 0;
                       }
                       var ax = this.x;
                       var ay = this.y;
-                      this.x = ax + t * (src.x - ax);
-                      this.y = ay + t * (src.y - ay);
+                      this.x = ax + t2 * (src.x - ax);
+                      this.y = ay + t2 * (src.y - ay);
                       return this;
                     },
                     /**
@@ -75298,16 +75298,16 @@
                      *
                      * @return {Phaser.Math.Vector3} This Vector3.
                      */
-                    lerp: function(v, t) {
-                      if (t === void 0) {
-                        t = 0;
+                    lerp: function(v, t2) {
+                      if (t2 === void 0) {
+                        t2 = 0;
                       }
                       var ax = this.x;
                       var ay = this.y;
                       var az = this.z;
-                      this.x = ax + t * (v.x - ax);
-                      this.y = ay + t * (v.y - ay);
-                      this.z = az + t * (v.z - az);
+                      this.x = ax + t2 * (v.x - ax);
+                      this.y = ay + t2 * (v.y - ay);
+                      this.z = az + t2 * (v.z - az);
                       return this;
                     },
                     /**
@@ -75790,18 +75790,18 @@
                      *
                      * @return {Phaser.Math.Vector4} This Vector4.
                      */
-                    lerp: function(v, t) {
-                      if (t === void 0) {
-                        t = 0;
+                    lerp: function(v, t2) {
+                      if (t2 === void 0) {
+                        t2 = 0;
                       }
                       var ax = this.x;
                       var ay = this.y;
                       var az = this.z;
                       var aw = this.w;
-                      this.x = ax + t * (v.x - ax);
-                      this.y = ay + t * (v.y - ay);
-                      this.z = az + t * (v.z - az);
-                      this.w = aw + t * (v.w - aw);
+                      this.x = ax + t2 * (v.x - ax);
+                      this.y = ay + t2 * (v.y - ay);
+                      this.z = az + t2 * (v.z - az);
+                      this.w = aw + t2 * (v.w - aw);
                       return this;
                     },
                     /**
@@ -77283,22 +77283,22 @@
               36316: (
                 /***/
                 ((module2) => {
-                  function P0(t, p) {
-                    var k = 1 - t;
+                  function P0(t2, p) {
+                    var k = 1 - t2;
                     return k * k * k * p;
                   }
-                  function P1(t, p) {
-                    var k = 1 - t;
-                    return 3 * k * k * t * p;
+                  function P1(t2, p) {
+                    var k = 1 - t2;
+                    return 3 * k * k * t2 * p;
                   }
-                  function P2(t, p) {
-                    return 3 * (1 - t) * t * t * p;
+                  function P2(t2, p) {
+                    return 3 * (1 - t2) * t2 * t2 * p;
                   }
-                  function P3(t, p) {
-                    return t * t * t * p;
+                  function P3(t2, p) {
+                    return t2 * t2 * t2 * p;
                   }
-                  var CubicBezierInterpolation = function(t, p0, p1, p2, p3) {
-                    return P0(t, p0) + P1(t, p1) + P2(t, p2) + P3(t, p3);
+                  var CubicBezierInterpolation = function(t2, p0, p1, p2, p3) {
+                    return P0(t2, p0) + P1(t2, p1) + P2(t2, p2) + P3(t2, p3);
                   };
                   module2.exports = CubicBezierInterpolation;
                 })
@@ -77327,18 +77327,18 @@
               32112: (
                 /***/
                 ((module2) => {
-                  function P0(t, p) {
-                    var k = 1 - t;
+                  function P0(t2, p) {
+                    var k = 1 - t2;
                     return k * k * p;
                   }
-                  function P1(t, p) {
-                    return 2 * (1 - t) * t * p;
+                  function P1(t2, p) {
+                    return 2 * (1 - t2) * t2 * p;
                   }
-                  function P2(t, p) {
-                    return t * t * p;
+                  function P2(t2, p) {
+                    return t2 * t2 * p;
                   }
-                  var QuadraticBezierInterpolation = function(t, p0, p1, p2) {
-                    return P0(t, p0) + P1(t, p1) + P2(t, p2);
+                  var QuadraticBezierInterpolation = function(t2, p0, p1, p2) {
+                    return P0(t2, p0) + P1(t2, p1) + P2(t2, p2);
                   };
                   module2.exports = QuadraticBezierInterpolation;
                 })
@@ -77348,8 +77348,8 @@
                 /***/
                 ((module2, __unused_webpack_exports, __webpack_require__2) => {
                   var SmoothStep = __webpack_require__2(7602);
-                  var SmoothStepInterpolation = function(t, min, max) {
-                    return min + (max - min) * SmoothStep(t, 0, 1);
+                  var SmoothStepInterpolation = function(t2, min, max) {
+                    return min + (max - min) * SmoothStep(t2, 0, 1);
                   };
                   module2.exports = SmoothStepInterpolation;
                 })
@@ -77359,8 +77359,8 @@
                 /***/
                 ((module2, __unused_webpack_exports, __webpack_require__2) => {
                   var SmootherStep = __webpack_require__2(54261);
-                  var SmootherStepInterpolation = function(t, min, max) {
-                    return min + (max - min) * SmootherStep(t, 0, 1);
+                  var SmootherStepInterpolation = function(t2, min, max) {
+                    return min + (max - min) * SmootherStep(t2, 0, 1);
                   };
                   module2.exports = SmootherStepInterpolation;
                 })
@@ -77452,11 +77452,11 @@
                      * @return {number} A random number.
                      */
                     rnd: function() {
-                      var t = 2091639 * this.s0 + this.c * 23283064365386963e-26;
-                      this.c = t | 0;
+                      var t2 = 2091639 * this.s0 + this.c * 23283064365386963e-26;
+                      this.c = t2 | 0;
                       this.s0 = this.s1;
                       this.s1 = this.s2;
-                      this.s2 = t - this.c;
+                      this.s2 = t2 - this.c;
                       return this.s2;
                     },
                     /**
@@ -94458,8 +94458,8 @@
                       return false;
                     }
                     var s = (dx * (q1[1] - p1[1]) + dy * (p1[0] - q1[0])) / (da * dy - db * dx);
-                    var t = (da * (p1[1] - q1[1]) + db * (q1[0] - p1[0])) / (db * dx - da * dy);
-                    return s >= 0 && s <= 1 && t >= 0 && t <= 1;
+                    var t2 = (da * (p1[1] - q1[1]) + db * (q1[0] - p1[0])) / (db * dx - da * dy);
+                    return s >= 0 && s <= 1 && t2 >= 0 && t2 <= 1;
                   }
                   function triangleArea(a, b, c) {
                     return (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
@@ -97474,11 +97474,11 @@
                      */
                     isCurrent: function(pipeline, currentShader) {
                       var renderer = this.renderer;
-                      var current = this.current;
-                      if (current && !currentShader) {
-                        currentShader = current.currentShader;
+                      var current2 = this.current;
+                      if (current2 && !currentShader) {
+                        currentShader = current2.currentShader;
                       }
-                      return !(current !== pipeline || currentShader.program !== renderer.currentProgram);
+                      return !(current2 !== pipeline || currentShader.program !== renderer.currentProgram);
                     },
                     /**
                      * Copy the `source` Render Target to the `target` Render Target.
@@ -98636,18 +98636,18 @@
                       if (texture === this.currentTexture) {
                         return this.currentUnit;
                       } else {
-                        var current = this.currentBatch;
-                        var idx = current.texture.indexOf(texture);
+                        var current2 = this.currentBatch;
+                        var idx = current2.texture.indexOf(texture);
                         if (idx === -1) {
-                          if (current.texture.length === this.renderer.maxTextures) {
+                          if (current2.texture.length === this.renderer.maxTextures) {
                             return this.createBatch(texture);
                           } else {
-                            current.unit++;
-                            current.maxUnit++;
-                            current.texture.push(texture);
-                            this.currentUnit = current.unit;
+                            current2.unit++;
+                            current2.maxUnit++;
+                            current2.texture.push(texture);
+                            this.currentUnit = current2.unit;
                             this.currentTexture = texture;
-                            return current.unit;
+                            return current2.unit;
                           }
                         } else {
                           this.currentUnit = idx;
@@ -99060,12 +99060,12 @@
                           } else {
                             for (i = 0; i < batch.length; i++) {
                               entry = batch[i];
-                              for (var t = 0; t <= entry.maxUnit; t++) {
-                                texture = entry.texture[t];
-                                if (activeTextures[t] !== texture) {
-                                  gl.activeTexture(gl.TEXTURE0 + t);
+                              for (var t2 = 0; t2 <= entry.maxUnit; t2++) {
+                                texture = entry.texture[t2];
+                                if (activeTextures[t2] !== texture) {
+                                  gl.activeTexture(gl.TEXTURE0 + t2);
                                   gl.bindTexture(gl.TEXTURE_2D, texture.webGLTexture);
-                                  activeTextures[t] = texture;
+                                  activeTextures[t2] = texture;
                                 }
                               }
                               gl.drawArrays(topology, entry.start, entry.count);
@@ -100625,8 +100625,8 @@
                      */
                     log: function() {
                       if (DEBUG && this.spector) {
-                        var t = Array.prototype.slice.call(arguments).join(" ");
-                        return this.spector.log(t);
+                        var t2 = Array.prototype.slice.call(arguments).join(" ");
+                        return this.spector.log(t2);
                       }
                     },
                     /**
@@ -100993,13 +100993,13 @@
                         drawingBufferHeight = this.drawingBufferHeight;
                       }
                       var gl = this.gl;
-                      var current = this.currentScissor;
+                      var current2 = this.currentScissor;
                       var setScissor = width > 0 && height > 0;
-                      if (current && setScissor) {
-                        var cx = current[0];
-                        var cy = current[1];
-                        var cw = current[2];
-                        var ch = current[3];
+                      if (current2 && setScissor) {
+                        var cx = current2[0];
+                        var cy = current2[1];
+                        var cw = current2[2];
+                        var ch = current2[3];
                         setScissor = cx !== x || cy !== y || cw !== width || ch !== height;
                       }
                       if (setScissor) {
@@ -101017,12 +101017,12 @@
                     resetScissor: function() {
                       var gl = this.gl;
                       gl.enable(gl.SCISSOR_TEST);
-                      var current = this.currentScissor;
-                      if (current) {
-                        var x = current[0];
-                        var y = current[1];
-                        var width = current[2];
-                        var height = current[3];
+                      var current2 = this.currentScissor;
+                      if (current2) {
+                        var x = current2[0];
+                        var y = current2[1];
+                        var width = current2[2];
+                        var height = current2[3];
                         if (width > 0 && height > 0) {
                           gl.scissor(x, this.drawingBufferHeight - y - height, width, height);
                         }
@@ -101810,16 +101810,16 @@
                         return;
                       }
                       this.currentType = "";
-                      var current = this.currentMask;
+                      var current2 = this.currentMask;
                       for (var i = 0; i < childCount; i++) {
                         this.finalType = i === childCount - 1;
                         var child = children[i];
                         var mask = child.mask;
-                        current = this.currentMask;
-                        if (current.mask && current.mask !== mask) {
-                          current.mask.postRenderWebGL(this, current.camera);
+                        current2 = this.currentMask;
+                        if (current2.mask && current2.mask !== mask) {
+                          current2.mask.postRenderWebGL(this, current2.camera);
                         }
-                        if (mask && current.mask !== mask) {
+                        if (mask && current2.mask !== mask) {
                           mask.preRenderWebGL(this, child, camera);
                         }
                         if (child.blendMode !== this.currentBlendMode) {
@@ -101838,9 +101838,9 @@
                         child.renderWebGL(this, child, camera);
                         this.newType = false;
                       }
-                      current = this.currentMask;
-                      if (current.mask) {
-                        current.mask.postRenderWebGL(this, current.camera);
+                      current2 = this.currentMask;
+                      if (current2.mask) {
+                        current2.mask.postRenderWebGL(this, current2.camera);
                       }
                       this.setBlendMode(CONST.BlendModes.NORMAL);
                       this.postRenderCamera(camera);
@@ -101883,9 +101883,9 @@
                      */
                     restoreStencilMask: function() {
                       var gl = this.gl;
-                      var current = this.getCurrentStencilMask();
-                      if (current) {
-                        var mask = current.mask;
+                      var current2 = this.getCurrentStencilMask();
+                      if (current2) {
+                        var mask = current2.mask;
                         gl.enable(gl.STENCIL_TEST);
                         if (mask.invertAlpha) {
                           gl.stencilFunc(gl.NOTEQUAL, mask.level, 255);
@@ -124313,8 +124313,8 @@
                     initialize: function ObjectHelper2(tilesets) {
                       this.gids = [];
                       if (tilesets !== void 0) {
-                        for (var t = 0; t < tilesets.length; ++t) {
-                          var tileset = tilesets[t];
+                        for (var t2 = 0; t2 < tilesets.length; ++t2) {
+                          var tileset = tilesets[t2];
                           for (var i = 0; i < tileset.total; ++i) {
                             this.gids[tileset.firstgid + i] = tileset;
                           }
@@ -127339,8 +127339,8 @@
                         if (tileset) {
                           setList.push(tileset);
                           var s = tileset.firstgid;
-                          for (var t = 0; t < tileset.total; t++) {
-                            gidMap[s + t] = tileset;
+                          for (var t2 = 0; t2 < tileset.total; t2++) {
+                            gidMap[s + t2] = tileset;
                           }
                         }
                       }
@@ -131475,8 +131475,8 @@
                       var count = 0;
                       var countX = 0;
                       var countY = 0;
-                      for (var t = set.firstgid; t < set.firstgid + set.total; t++) {
-                        tiles[t] = [x, y, i];
+                      for (var t2 = set.firstgid; t2 < set.firstgid + set.total; t2++) {
+                        tiles[t2] = [x, y, i];
                         x += set.tileWidth + set.tileSpacing;
                         count++;
                         if (count === set.total) {
@@ -131890,10 +131890,10 @@
                           var offsetX = chunk.x - layerOffsetX;
                           var offsetY = chunk.y - layerOffsetY;
                           var y = 0;
-                          for (var t = 0, len2 = chunk.data.length; t < len2; t++) {
+                          for (var t2 = 0, len2 = chunk.data.length; t2 < len2; t2++) {
                             var newOffsetX = x + offsetX;
                             var newOffsetY = y + offsetY;
-                            gidInfo = ParseGID(chunk.data[t]);
+                            gidInfo = ParseGID(chunk.data[t2]);
                             if (gidInfo.gid > 0) {
                               tile = new Tile(layerData, gidInfo.gid, newOffsetX, newOffsetY, json.tilewidth, json.tileheight);
                               tile.rotation = gidInfo.rotation;
@@ -131992,8 +131992,8 @@
                           if (Array.isArray(set.tiles)) {
                             datas = datas || {};
                             props = props || {};
-                            for (var t = 0; t < set.tiles.length; t++) {
-                              var tile = set.tiles[t];
+                            for (var t2 = 0; t2 < set.tiles.length; t2++) {
+                              var tile = set.tiles[t2];
                               if (tile.properties) {
                                 var newPropData = {};
                                 tile.properties.forEach(function(propData) {
@@ -132049,8 +132049,8 @@
                       } else {
                         var newCollection = new ImageCollection(set.name, set.firstgid, set.tilewidth, set.tileheight, set.margin, set.spacing, set.properties);
                         var maxId = 0;
-                        for (t = 0; t < set.tiles.length; t++) {
-                          tile = set.tiles[t];
+                        for (t2 = 0; t2 < set.tiles.length; t2++) {
+                          tile = set.tiles[t2];
                           var image = tile.image;
                           var tileId = parseInt(tile.id, 10);
                           var gid = set.firstgid + tileId;
@@ -132126,8 +132126,8 @@
                           edgeColors,
                           cornerColors
                         ];
-                        for (var t = 0; t < wangset.wangtiles.length; t++) {
-                          var wangtile = wangset.wangtiles[t];
+                        for (var t2 = 0; t2 < wangset.wangtiles.length; t2++) {
+                          var wangtile = wangset.wangtiles[t2];
                           var obj = datas[wangtile.tileid] || (datas[wangtile.tileid] = {});
                           obj = obj.wangid || (obj.wangid = {});
                           var wangid = [];
@@ -133747,8 +133747,8 @@
                       var targetLen = target.length;
                       for (var i = 0; i < list.length; i++) {
                         var tween = list[i];
-                        for (var t = 0; t < targetLen; t++) {
-                          if (!tween.isDestroyed() && tween.hasTarget(target[t])) {
+                        for (var t2 = 0; t2 < targetLen; t2++) {
+                          if (!tween.isDestroyed() && tween.hasTarget(target[t2])) {
                             output.push(tween);
                           }
                         }
@@ -134022,8 +134022,8 @@
                   var GetNewValue = function(source, key, defaultValue) {
                     var valueCallback;
                     if (source.hasOwnProperty(key)) {
-                      var t = typeof source[key];
-                      if (t === "function") {
+                      var t2 = typeof source[key];
+                      if (t2 === "function") {
                         valueCallback = function(target, targetKey, value, targetIndex, totalTargets, tween) {
                           return source[key](target, targetKey, value, targetIndex, totalTargets, tween);
                         };
@@ -134118,8 +134118,8 @@
                       return value;
                     };
                     var getActive = null;
-                    var t = typeof propertyValue;
-                    if (t === "number") {
+                    var t2 = typeof propertyValue;
+                    if (t2 === "number") {
                       getEnd = function() {
                         return propertyValue;
                       };
@@ -134130,7 +134130,7 @@
                       getEnd = function() {
                         return propertyValue[propertyValue.length - 1];
                       };
-                    } else if (t === "string") {
+                    } else if (t2 === "string") {
                       var op = propertyValue.toLowerCase();
                       var isRandom = op.substring(0, 6) === "random";
                       var isInt = op.substring(0, 3) === "int";
@@ -134183,9 +134183,9 @@
                             };
                         }
                       }
-                    } else if (t === "function") {
+                    } else if (t2 === "function") {
                       getEnd = propertyValue;
-                    } else if (t === "object") {
+                    } else if (t2 === "object") {
                       if (hasGetters(propertyValue)) {
                         if (hasGetActive(propertyValue)) {
                           getActive = propertyValue.getActive;
@@ -136806,12 +136806,12 @@
                       if (!tween.isSeeking) {
                         var target = tween.targets[this.targetIndex];
                         var key = this.key;
-                        var current = this.current;
+                        var current2 = this.current;
                         var previous = this.previous;
-                        tween.emit(event, tween, key, target, current, previous);
+                        tween.emit(event, tween, key, target, current2, previous);
                         var handler = tween.callbacks[callback];
                         if (handler) {
-                          handler.func.apply(tween.callbackScope, [tween, target, key, current, previous].concat(handler.params));
+                          handler.func.apply(tween.callbackScope, [tween, target, key, current2, previous].concat(handler.params));
                         }
                       }
                     },
@@ -137840,25 +137840,25 @@
                         var newRight = Math.min(right, Math.floor(k + (n - m) * s / n + sd));
                         QuickSelect(arr, k, newLeft, newRight, compare);
                       }
-                      var t = arr[k];
+                      var t2 = arr[k];
                       var i = left;
                       var j = right;
                       swap(arr, left, k);
-                      if (compare(arr[right], t) > 0) {
+                      if (compare(arr[right], t2) > 0) {
                         swap(arr, left, right);
                       }
                       while (i < j) {
                         swap(arr, i, j);
                         i++;
                         j--;
-                        while (compare(arr[i], t) < 0) {
+                        while (compare(arr[i], t2) < 0) {
                           i++;
                         }
-                        while (compare(arr[j], t) > 0) {
+                        while (compare(arr[j], t2) > 0) {
                           j--;
                         }
                       }
-                      if (compare(arr[left], t) === 0) {
+                      if (compare(arr[left], t2) === 0) {
                         swap(arr, left, j);
                       } else {
                         j++;
@@ -138777,8 +138777,8 @@
                 /***/
                 ((module2) => {
                   var GetFastValue = function(source, key, defaultValue) {
-                    var t = typeof source;
-                    if (!source || t === "number" || t === "string") {
+                    var t2 = typeof source;
+                    if (!source || t2 === "number" || t2 === "string") {
                       return defaultValue;
                     } else if (source.hasOwnProperty(key) && source[key] !== void 0) {
                       return source[key];
@@ -139527,6 +139527,89 @@
     }
   };
 
+  // src/i18n.ts
+  var JA = {
+    title: "\u3046\u305F\u3046\u306E\u30E9\u30A4\u30D5",
+    badge: "\u3042\u306A\u305F\u306E\u597D\u304D\u306A\u30AD\u30E3\u30E9\u30AF\u30BF\u30FC",
+    desc: "OC\u3084FA\u30AD\u30E3\u30E9\u30AF\u30BF\u30FC\u306E\u30D1\u30FC\u30C4PNG\u3084\u5BB6\u5177\u3092\u7BB1\u5EAD\u306E\u304A\u90E8\u5C4B\u306B\u4E26\u3079\u3066\u3001\u306A\u3067\u305F\u308A\u3001\u3054\u306F\u3093\u3092\u3042\u3052\u305F\u308A\u3001\u5199\u771F\u64AE\u5F71\u3092\u697D\u3057\u3081\u308B\u30C4\u30FC\u30EB\u3067\u3059\u3002",
+    play: "\u3042\u305D\u3076",
+    mode_move: "\u3046\u3054\u304B\u3059",
+    mode_pet: "\u306A\u3067\u308B",
+    mode_feed: "\u3054\u306F\u3093",
+    mode_photo: "\u3057\u3083\u3057\u3093",
+    pet_happy: "\u306A\u3067\u306A\u3067\u3046\u308C\u3057\u3044\u266A",
+    pet_warm: "\u3048\u3078\u3078\u3001\u307D\u304B\u307D\u304B\u2661",
+    pet_thanks: "\u308F\u3041\u3001\u306A\u3067\u3066\u304F\u308C\u305F\uFF01",
+    pet_good: "\u3054\u304D\u3052\u3093\u301C\u2728",
+    feed_yum: "\u3082\u3050\u3082\u3050\u2026\u304A\u3044\u3057\u3044\uFF01",
+    feed_sweet: "\u3042\u307E\u304F\u3066\u3057\u3042\u308F\u305B\u301C\u266A",
+    feed_thanks: "\u3054\u3061\u305D\u3046\u3055\u307E\u2661",
+    feed_cheek: "\u307B\u3063\u307A\u304C\u843D\u3061\u305D\u3046\u2728",
+    feed_spicy: "\u8F9B\u3063\uFF01\u3067\u3082\u7F8E\u5473\u3057\u3044\u301C\u{1F525}",
+    feed_sour: "\u3059\u3063\u3071\u301C\uFF01\u3067\u3082\u7F8E\u5473\u3057\u3044\u266A",
+    lonely: "\u5BC2\u3057\u304B\u3063\u305F\u3088\u301C\uFF01",
+    arrived: "\u3064\u3044\u305F\u3088\u266A",
+    levelup: "\u30EC\u30D9\u30EB\u30A2\u30C3\u30D7\uFF01 Lv.{lv} \u306B\u306A\u3063\u305F\u3088\u266A",
+    levelmax: "\u30EC\u30D9\u30EBMAX\uFF01 Lv.10 \u306B\u306A\u3063\u305F\u3088\u266A",
+    music_title: "\u266A \u597D\u304D\u306A\u66F2",
+    music_add: "\uFF0B \u66F2\u3092\u8FFD\u52A0\u3059\u308B",
+    music_stop: "\u6B62\u3081\u308B",
+    music_empty: "\u307E\u3060\u66F2\u304C\u306A\u3044\u3088"
+  };
+  var EN = {
+    title: "Utauno Life",
+    badge: "Your Favorite Character",
+    desc: "Place your OC / FA character part PNGs and furniture in a tiny room, pet them, feed them, and take photos.",
+    play: "Play",
+    mode_move: "Move",
+    mode_pet: "Pet",
+    mode_feed: "Feed",
+    mode_photo: "Photo",
+    pet_happy: "Happy pets\u266A",
+    pet_warm: "Hehe, so warm\u2661",
+    pet_thanks: "Wow, you petted me!",
+    pet_good: "Feeling good\u301C\u2728",
+    feed_yum: "Nom nom\u2026 yummy!",
+    feed_sweet: "So sweet and happy\u301C\u266A",
+    feed_thanks: "Thank you\u2661",
+    feed_cheek: "My cheeks might fall off\u2728",
+    feed_spicy: "Spicy! But yummy\u301C\u{1F525}",
+    feed_sour: "Sour\u301C! But yummy\u266A",
+    lonely: "I missed you!",
+    arrived: "I'm here\u266A",
+    levelup: "Level up! Now Lv.{lv}\u266A",
+    levelmax: "LEVEL MAX! Now Lv.10\u266A",
+    music_title: "\u266A Your Songs",
+    music_add: "+ Add a song",
+    music_stop: "Stop",
+    music_empty: "No songs yet"
+  };
+  var PARTIAL = {
+    KO: { title: "\uC6B0\uD0C0\uC6B0\uB178 \uB77C\uC774\uD504", badge: "\uC88B\uC544\uD558\uB294 \uCE90\uB9AD\uD130", desc: "OC / FA \uCE90\uB9AD\uD130 \uD30C\uCE20 PNG\uC640 \uAC00\uAD6C\uB97C \uC791\uC740 \uBC29\uC5D0 \uB193\uACE0, \uC4F0\uB2E4\uB4EC\uACE0, \uBC25\uC744 \uC8FC\uACE0, \uC0AC\uC9C4\uC744 \uCC0D\uC744 \uC218 \uC788\uB294 \uB3C4\uAD6C\uC785\uB2C8\uB2E4.", play: "\uB180\uAE30", mode_move: "\uC774\uB3D9", mode_pet: "\uC4F0\uB2E4\uB4EC\uAE30", mode_feed: "\uBC25", mode_photo: "\uC0AC\uC9C4" },
+    "ZH-CN": { title: "\u6B4C\u4E4B\u751F\u6D3B", badge: "\u4F60\u559C\u6B22\u7684\u89D2\u8272", desc: "\u628AOC / FA\u89D2\u8272\u7684\u90E8\u4EF6PNG\u548C\u5BB6\u5177\u6446\u8FDB\u5C0F\u623F\u95F4\uFF0C\u53EF\u4EE5\u629A\u6478\u3001\u5582\u98DF\u3001\u62CD\u7167\u7684\u5DE5\u5177\u3002", play: "\u5F00\u59CB\u73A9", mode_move: "\u79FB\u52A8", mode_pet: "\u629A\u6478", mode_feed: "\u5582\u98DF", mode_photo: "\u62CD\u7167" },
+    "ZH-TW": { title: "\u6B4C\u4E4B\u751F\u6D3B", badge: "\u4F60\u559C\u6B61\u7684\u89D2\u8272", desc: "\u628AOC / FA\u89D2\u8272\u7684\u90E8\u4EF6PNG\u548C\u5BB6\u5177\u64FA\u9032\u5C0F\u623F\u9593\uFF0C\u53EF\u4EE5\u64AB\u6478\u3001\u9935\u98DF\u3001\u62CD\u7167\u7684\u5DE5\u5177\u3002", play: "\u958B\u59CB\u73A9", mode_move: "\u79FB\u52D5", mode_pet: "\u64AB\u6478", mode_feed: "\u9935\u98DF", mode_photo: "\u62CD\u7167" },
+    "ZH-HK": { title: "\u6B4C\u4E4B\u751F\u6D3B", badge: "\u4F60\u937E\u610F\u5605\u89D2\u8272", desc: "\u5C07OC / FA\u89D2\u8272\u90E8\u4EF6PNG\u540C\u5BB6\u5177\u64FA\u5165\u7D30\u623F\uFF0C\u53EF\u4EE5\u6478\u3001\u9935\u98DF\u3001\u5F71\u76F8\u5605\u5DE5\u5177\u3002", play: "\u958B\u59CB\u73A9", mode_move: "\u79FB\u52D5", mode_pet: "\u6478", mode_feed: "\u9935\u98DF", mode_photo: "\u5F71\u76F8" },
+    RU: { title: "\u0416\u0438\u0437\u043D\u044C \u0423\u0442\u0430\u0443\u043D\u043E", badge: "\u0422\u0432\u043E\u0439 \u043B\u044E\u0431\u0438\u043C\u044B\u0439 \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u0436", desc: "\u0420\u0430\u0441\u0441\u0442\u0430\u0432\u044C PNG-\u0447\u0430\u0441\u0442\u0438 OC / FA \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0430 \u0438 \u043C\u0435\u0431\u0435\u043B\u044C \u0432 \u043A\u0440\u043E\u0448\u0435\u0447\u043D\u043E\u0439 \u043A\u043E\u043C\u043D\u0430\u0442\u0435, \u0433\u043B\u0430\u0434\u044C, \u043A\u043E\u0440\u043C\u0438 \u0438 \u0444\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u0440\u0443\u0439.", play: "\u0418\u0433\u0440\u0430\u0442\u044C", mode_move: "\u0414\u0432\u0438\u0433\u0430\u0442\u044C", mode_pet: "\u0413\u043B\u0430\u0434\u0438\u0442\u044C", mode_feed: "\u041A\u043E\u0440\u043C\u0438\u0442\u044C", mode_photo: "\u0424\u043E\u0442\u043E" },
+    PT: { title: "Vida da Utauno", badge: "Seu personagem favorito", desc: "Coloque PNGs de partes do seu personagem OC / FA e m\xF3veis num quartinho, fa\xE7a carinho, alimente e tire fotos.", play: "Jogar", mode_move: "Mover", mode_pet: "Carinho", mode_feed: "Alimentar", mode_photo: "Foto" },
+    ES: { title: "La vida de Utauno", badge: "Tu personaje favorito", desc: "Coloca los PNG de partes de tu personaje OC / FA y muebles en un cuartito, acar\xEDcialo, dale de comer y haz fotos.", play: "Jugar", mode_move: "Mover", mode_pet: "Acariciar", mode_feed: "Comida", mode_photo: "Foto" },
+    FR: { title: "La vie d'Utauno", badge: "Ton personnage pr\xE9f\xE9r\xE9", desc: "Place les PNG de ton personnage OC / FA et des meubles dans une petite chambre, caresse-le, nourris-le et prends des photos.", play: "Jouer", mode_move: "D\xE9placer", mode_pet: "Caresser", mode_feed: "Nourrir", mode_photo: "Photo" },
+    IT: { title: "La vita di Utauno", badge: "Il tuo personaggio preferito", desc: "Metti i PNG delle parti del tuo personaggio OC / FA e i mobili in una stanzetta, accarezzalo, dagli da mangiare e fai foto.", play: "Gioca", mode_move: "Sposta", mode_pet: "Accarezza", mode_feed: "Cibo", mode_photo: "Foto" },
+    DE: { title: "Utauno Life", badge: "Dein Lieblingscharakter", desc: "Stelle PNG-Teile deines OC / FA Charakters und M\xF6bel in ein winziges Zimmer, streichle, f\xFCttere und fotografiere ihn.", play: "Spielen", mode_move: "Bewegen", mode_pet: "Streicheln", mode_feed: "F\xFCttern", mode_photo: "Foto" },
+    PL: { title: "\u017Bycie Utauno", badge: "Twoja ulubiona posta\u0107", desc: "Ustaw PNG cz\u0119\u015Bci twojej postaci OC / FA i meble w malutkim pokoju, g\u0142askaj, karm i r\xF3b zdj\u0119cia.", play: "Graj", mode_move: "Przesu\u0144", mode_pet: "G\u0142askaj", mode_feed: "Karm", mode_photo: "Zdj\u0119cie" },
+    TR: { title: "Utauno'nun Hayat\u0131", badge: "En Sevdi\u011Fin Karakter", desc: "OC / FA karakterinin par\xE7a PNG'lerini ve mobilyalar\u0131 minik odaya diz, sev, besle ve foto\u011Fraf \xE7ek.", play: "Oyna", mode_move: "Ta\u015F\u0131", mode_pet: "Sev", mode_feed: "Besle", mode_photo: "Foto\u011Fraf" },
+    VI: { title: "Cu\u1ED9c s\u1ED1ng c\u1EE7a Utauno", badge: "Nh\xE2n v\u1EADt y\xEAu th\xEDch c\u1EE7a b\u1EA1n", desc: "\u0110\u1EB7t PNG c\xE1c b\u1ED9 ph\u1EADn nh\xE2n v\u1EADt OC / FA v\xE0 n\u1ED9i th\u1EA5t v\xE0o ph\xF2ng nh\u1ECF, vu\u1ED1t ve, cho \u0103n v\xE0 ch\u1EE5p \u1EA3nh.", play: "Ch\u01A1i", mode_move: "Di chuy\u1EC3n", mode_pet: "Vu\u1ED1t ve", mode_feed: "Cho \u0103n", mode_photo: "\u1EA2nh" },
+    FIL: { title: "Buhay ni Utauno", badge: "Paborito mong character", desc: "Ilagay ang PNG parts ng OC / FA character mo at furniture sa maliit na kwarto, lambingin, pakainin, at picturan.", play: "Maglaro", mode_move: "Galaw", mode_pet: "Lambing", mode_feed: "Pakain", mode_photo: "Litrat" },
+    TH: { title: "\u0E0A\u0E35\u0E27\u0E34\u0E15\u0E02\u0E2D\u0E07\u0E2D\u0E38\u0E17\u0E32\u0E2D\u0E38\u0E42\u0E19\u0E30", badge: "\u0E15\u0E31\u0E27\u0E25\u0E30\u0E04\u0E23\u0E17\u0E35\u0E48\u0E40\u0E18\u0E2D\u0E0A\u0E2D\u0E1A", desc: "\u0E27\u0E32\u0E07 PNG \u0E0A\u0E34\u0E49\u0E19\u0E2A\u0E48\u0E27\u0E19\u0E15\u0E31\u0E27\u0E25\u0E30\u0E04\u0E23 OC / FA \u0E41\u0E25\u0E30\u0E40\u0E1F\u0E2D\u0E23\u0E4C\u0E19\u0E34\u0E40\u0E08\u0E2D\u0E23\u0E4C\u0E43\u0E19\u0E2B\u0E49\u0E2D\u0E07\u0E40\u0E25\u0E47\u0E01\u0E46 \u0E25\u0E39\u0E1A \u0E43\u0E2B\u0E49\u0E2D\u0E32\u0E2B\u0E32\u0E23 \u0E41\u0E25\u0E30\u0E16\u0E48\u0E32\u0E22\u0E23\u0E39\u0E1B\u0E44\u0E14\u0E49", play: "\u0E40\u0E25\u0E48\u0E19", mode_move: "\u0E22\u0E49\u0E32\u0E22", mode_pet: "\u0E25\u0E39\u0E1A", mode_feed: "\u0E43\u0E2B\u0E49\u0E2D\u0E32\u0E2B\u0E32\u0E23", mode_photo: "\u0E16\u0E48\u0E32\u0E22\u0E23\u0E39\u0E1B" },
+    "EN-US": { title: "Utauno Life", badge: "Your Favorite Character", desc: "Place your OC / FA character part PNGs and furniture in a tiny room, pet them, feed them, and take photos.", play: "Play", mode_move: "Move", mode_pet: "Pet", mode_feed: "Feed", mode_photo: "Photo" }
+  };
+  var current = "JA";
+  function t(key, params) {
+    const d = current === "JA" ? JA : current === "EN" || current === "EN-US" ? EN : { ...EN, ...PARTIAL[current] ?? {} };
+    let s = d[key] ?? EN[key] ?? JA[key] ?? key;
+    if (params) for (const [k, v] of Object.entries(params)) s = s.replace(`{${k}}`, String(v));
+    return s;
+  }
+
   // src/scenes/RoomScene.ts
   var RoomScene = class extends import_phaser.default.Scene {
     audio;
@@ -139620,7 +139703,7 @@
         const anchor = this.getCharacterAnchorItem();
         const x = anchor ? anchor.x : 0.5;
         const y = anchor ? anchor.y : 0.6;
-        this.showSpeechBubble("\u5BC2\u3057\u304B\u3063\u305F\u3088\u301C\uFF01", x, y - 0.16);
+        this.showSpeechBubble(t("lonely"), x, y - 0.16);
       }
     }
     checkLevelUp() {
@@ -139639,7 +139722,7 @@
       const x = anchor ? anchor.x : 0.5;
       const y = anchor ? anchor.y : 0.6;
       this.spawnFloatingEmojis(x, y - 0.05, ["\u{1F389}", "\u2728", "\u{1F496}", "\u2B50", "\u266A"], 5);
-      this.showSpeechBubble(newLv >= 10 ? `\u30EC\u30D9\u30EBMAX\uFF01 Lv.10 \u306B\u306A\u3063\u305F\u3088\u266A` : `\u30EC\u30D9\u30EB\u30A2\u30C3\u30D7\uFF01 Lv.${newLv} \u306B\u306A\u3063\u305F\u3088\u266A`, x, y - 0.16);
+      this.showSpeechBubble(newLv >= 10 ? t("levelmax") : t("levelup", { lv: newLv }), x, y - 0.16);
       this.audio.playSfx("place");
       this.emitStateChange();
     }
@@ -139916,7 +139999,7 @@
       const def = createDefaultRoomData();
       def.settings.muted = this.settings.muted;
       await this.loadRoomData(def);
-      this.showSpeechBubble("\u304A\u90E8\u5C4B\u3092\u521D\u671F\u72B6\u614B\u306B\u3082\u3069\u3057\u305F\u3088\u266A", 0.44, 0.34);
+      this.showSpeechBubble(t("reset_room"), 0.44, 0.34);
     }
     getRoomData() {
       this.settings.lastVisitDate = this.todayKey();
@@ -140230,7 +140313,7 @@
       this.audio.playSfx("place");
       this.spawnFloatingEmojis(newItem.x, newItem.y, ["\u2728", "\u{1F380}", "\u266A"], 3);
       if (isCharBodyImport) {
-        this.showSpeechBubble("\u3088\u308D\u3057\u304F\u306D\u266A \u304A\u3055\u3093\u307D\u3059\u308B\u3088\u301C\uFF01", newItem.x, newItem.y - 0.16);
+        this.showSpeechBubble(t("greet_walk"), newItem.x, newItem.y - 0.16);
       }
       this.emitStateChange();
     }
@@ -140397,7 +140480,7 @@
       if (lastItem) {
         this.audio.playSfx("place");
         this.spawnFloatingEmojis(lastItem.x, lastItem.y, ["\u2728", "\u{1F380}", "\u266A"], 4);
-        this.showSpeechBubble(`${entries.length}\u500B\u306E\u30D1\u30FC\u30C4\u3092\u8FFD\u52A0\u3057\u305F\u3088\u266A`, lastItem.x, lastItem.y - 0.16);
+        this.showSpeechBubble(t("parts_added", { n: entries.length }), lastItem.x, lastItem.y - 0.16);
         this.emitStateChange();
       }
       return entries.length;
@@ -141379,7 +141462,7 @@
       this.activeExpression = "tap";
       this.activeExpressionTimer = 1.7;
       this.refreshAllTransforms();
-      const lines = ["\u3048\u3078\u3078\u266A", "\u306A\u3042\u306B\uFF1F", "\u3075\u3075\u3063\uFF01", "\u308F\u3041\u3001\u3088\u3093\u3060\uFF1F", "\u3069\u3046\u3057\u305F\u306E\uFF1F"];
+      const lines = [t("call_1"), t("call_2"), t("call_3"), t("call_4"), t("call_5")];
       const msg = lines[Math.floor(Math.random() * lines.length)];
       this.showSpeechBubble(msg, item.x, item.y - 0.16);
       this.emitStateChange();
@@ -141387,7 +141470,7 @@
     triggerPetReaction(item, normX, normY, isRub = false) {
       if (!this.settings.globalPetEnabled || !item.care.pettable) {
         if (!isRub) {
-          this.showSpeechBubble("\u3053\u306E\u30D1\u30FC\u30C4\u306F\u306A\u3067\u3089\u308C\u306A\u3044\u3088", normX, normY - 0.08);
+          this.showSpeechBubble(t("cannot_pet_part"), normX, normY - 0.08);
         }
         return;
       }
@@ -141418,14 +141501,14 @@
         this.refreshAllTransforms();
       }
       if (!isRub) {
-        const lines = ["\u306A\u3067\u306A\u3067\u3046\u308C\u3057\u3044\u266A", "\u3048\u3078\u3078\u3001\u307D\u304B\u307D\u304B\u2661", "\u308F\u3041\u3001\u306A\u3067\u3066\u304F\u308C\u305F\uFF01", "\u3054\u304D\u3052\u3093\u301C\u2728", "\u3042\u308A\u304C\u3068\u3046\u301C\uFF01", "\u3046\u308C\u3057\u3044\u306A\uFF01"];
+        const lines = [t("pet_happy"), t("pet_warm"), t("pet_thanks"), t("pet_good"), t("pet_thanks2"), t("pet_happy2")];
         const msg = lines[Math.floor(Math.random() * lines.length)];
         this.showSpeechBubble(msg, item.x, item.y - 0.16);
       }
     }
     triggerFeedReaction(target, food) {
       if (!this.settings.globalFeedEnabled || !target.care.feedable) {
-        this.showSpeechBubble("\u300C\u3054\u306F\u3093\u300D\u306F\u3044\u307E\u3042\u3052\u3089\u308C\u306A\u3044\u3088", target.x, target.y - 0.14);
+        this.showSpeechBubble(t("cannot_feed_now"), target.x, target.y - 0.14);
         return;
       }
       if (food) {
@@ -141465,7 +141548,7 @@
         this.activeExpressionTimer = 2;
         this.refreshAllTransforms();
       }
-      const lines = ["\u3082\u3050\u3082\u3050\u2026\u2026", "\u304A\u3044\u3057\u3044\uFF01", "\u3057\u3042\u308F\u305B\u301C\u266A", "\u3054\u3061\u305D\u3046\u3055\u307E\uFF01", "\u307B\u3063\u307A\u304C\u304A\u3061\u305D\u3046\u301C", "\u3053\u308C\u3060\u3044\u3059\u304D\u306A\u3093\u3060\uFF01"];
+      const lines = [t("feed_mog"), t("feed_delicious"), t("feed_happy"), t("feed_thanks2"), t("feed_cheek2"), t("feed_love")];
       this.showSpeechBubble(lines[Math.floor(Math.random() * lines.length)], target.x, target.y - 0.18);
     }
     spawnFloatingEmojis(normX, normY, pool, count) {
@@ -141614,7 +141697,7 @@
               entry.reactTimer = 0.3;
               entry.reactScaleBoost = 0.1;
               this.spawnFloatingEmojis(entry.data.x, entry.data.y - 0.05, ["\u2728", "\u{1F496}", "\u266A"], 3);
-              this.showSpeechBubble("\u3064\u3044\u305F\u3088\u266A", entry.data.x, entry.data.y - 0.16);
+              this.showSpeechBubble(t("arrived"), entry.data.x, entry.data.y - 0.16);
               this.audio.playSfx("place");
             }
           } else {
@@ -141646,7 +141729,7 @@
         }
       }
     }
-    computeEntryMotion(entry, roomScale, t, walkFlipOverride) {
+    computeEntryMotion(entry, roomScale, t2, walkFlipOverride) {
       const { data, phase } = entry;
       const m = data.motion;
       const dirSign = walkFlipOverride ?? entry.walkFlip ? -1 : 1;
@@ -141654,19 +141737,19 @@
       let oy = 0;
       let angle = 0;
       if (m.type === "bob") {
-        oy = Math.sin(t * m.speed * 2.5 + phase) * m.range * roomScale;
+        oy = Math.sin(t2 * m.speed * 2.5 + phase) * m.range * roomScale;
       } else if (m.type === "sway") {
-        ox = dirSign * Math.sin(t * m.speed * 2.1 + phase) * m.range * roomScale;
-        angle = dirSign * Math.sin(t * m.speed * 2.1 + phase) * Math.min(8, m.range * 0.45);
+        ox = dirSign * Math.sin(t2 * m.speed * 2.1 + phase) * m.range * roomScale;
+        angle = dirSign * Math.sin(t2 * m.speed * 2.1 + phase) * Math.min(8, m.range * 0.45);
       } else if (m.type === "cw" || m.type === "ccw") {
         angle = dirSign * entry.spinAngle;
       } else if (m.type === "wander" && m.range > 0) {
         if (entry.isWanderingMove) {
-          const walkPhase = t * m.speed * 8 + phase;
+          const walkPhase = t2 * m.speed * 8 + phase;
           oy = -Math.abs(Math.sin(walkPhase)) * Math.min(12, 3 + m.range * 0.45) * roomScale;
           angle = dirSign * Math.sin(walkPhase) * Math.min(8, 2.5 + m.range * 0.25);
         } else {
-          const idlePhase = t * m.speed * 2.5 + phase;
+          const idlePhase = t2 * m.speed * 2.5 + phase;
           oy = Math.sin(idlePhase) * Math.min(6, 1.5 + m.range * 0.25) * roomScale;
           angle = dirSign * Math.sin(idlePhase * 0.6) * Math.min(3, m.range * 0.15);
         }
@@ -141676,10 +141759,10 @@
     }
     refreshAllTransforms() {
       const { roomScale } = this.getRoomMetrics();
-      const t = this.elapsedTime;
+      const t2 = this.elapsedTime;
       const bodyItem = this.getCharacterAnchorItem();
       const bodyEntry = bodyItem ? this.spriteMap.get(bodyItem.id) : void 0;
-      const bodyMotion = bodyEntry ? this.computeEntryMotion(bodyEntry, roomScale, t) : null;
+      const bodyMotion = bodyEntry ? this.computeEntryMotion(bodyEntry, roomScale, t2) : null;
       const bodyBase = bodyEntry ? this.normToScreen(bodyEntry.data.x, bodyEntry.data.y) : null;
       const activeFace = this.getFaceLayerItem();
       const faceShowsExpression = Boolean(
@@ -141713,13 +141796,13 @@
           finalScale = data.scale * roomScale * scaleFactor;
           finalFlipX = Boolean(data.flipX) !== bodyWalkFlip;
           if (data.slot === "part" && data.motion.type !== "none" && data.motion.type !== "wander") {
-            const localOwn = this.computeEntryMotion(entry, roomScale, t, bodyWalkFlip);
+            const localOwn = this.computeEntryMotion(entry, roomScale, t2, bodyWalkFlip);
             finalX += localOwn.ox;
             finalY += localOwn.oy;
             finalAngle += localOwn.angle;
           }
         } else {
-          const own = this.computeEntryMotion(entry, roomScale, t);
+          const own = this.computeEntryMotion(entry, roomScale, t2);
           finalX = basePos.x + own.ox;
           finalY = basePos.y + own.oy;
           finalAngle = own.angle;
