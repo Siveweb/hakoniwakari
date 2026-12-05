@@ -7,6 +7,7 @@ import {
   type PresetAsset,
 } from '../catalog';
 import { AudioManager } from '../audio';
+import { t } from '../i18n';
 import type {
   ActiveExpressionState,
   ExpressionSlotData,
@@ -90,7 +91,7 @@ export class RoomScene extends Phaser.Scene {
     let lv = this.getLevel();
     while (lv > 1 && this.settings.affection < this.totalNeededForLevel(lv)) { lv--; s.level = lv; }
     s.level = lv; this.lastLevel = lv; s.lastVisitDate = this.todayKey();
-    if (decay > 0 && before > 0) { const anchor = this.getCharacterAnchorItem(); const x = anchor ? anchor.x : 0.5; const y = anchor ? anchor.y : 0.6; this.showSpeechBubble('寂しかったよ〜！', x, y - 0.16); }
+    if (decay > 0 && before > 0) { const anchor = this.getCharacterAnchorItem(); const x = anchor ? anchor.x : 0.5; const y = anchor ? anchor.y : 0.6; this.showSpeechBubble(t('lonely'), x, y - 0.16); }
   }
   private checkLevelUp(): void {
     const s: any = this.settings as any; const lv = this.getLevel(); this.lastLevel = lv;
@@ -100,7 +101,7 @@ export class RoomScene extends Phaser.Scene {
     const newLv = lv + 1; s.level = newLv; s.lastLevelUpDate = this.todayKey(); this.lastLevel = newLv;
     const anchor = this.getCharacterAnchorItem(); const x = anchor ? anchor.x : 0.5; const y = anchor ? anchor.y : 0.6;
     this.spawnFloatingEmojis(x, y - 0.05, ['🎉', '✨', '💖', '⭐', '♪'], 5);
-    this.showSpeechBubble(newLv >= 10 ? `レベルMAX！ Lv.10 になったよ♪` : `レベルアップ！ Lv.${newLv} になったよ♪`, x, y - 0.16);
+    this.showSpeechBubble(newLv >= 10 ? t('levelmax') : t('levelup', { lv: newLv }), x, y - 0.16);
     this.audio.playSfx('place'); this.emitStateChange();
   }
   public syncLevel(): void { this.lastLevel = this.getLevel(); }
@@ -411,7 +412,7 @@ export class RoomScene extends Phaser.Scene {
     const def = createDefaultRoomData();
     def.settings.muted = this.settings.muted;
     await this.loadRoomData(def);
-    this.showSpeechBubble('お部屋を初期状態にもどしたよ♪', 0.44, 0.34);
+    this.showSpeechBubble(t('reset_room'), 0.44, 0.34);
   }
 
   public getRoomData(): Pg2vSaveData {
@@ -802,7 +803,7 @@ export class RoomScene extends Phaser.Scene {
     this.audio.playSfx('place');
     this.spawnFloatingEmojis(newItem.x, newItem.y, ['✨', '🎀', '♪'], 3);
     if (isCharBodyImport) {
-      this.showSpeechBubble('よろしくね♪ おさんぽするよ〜！', newItem.x, newItem.y - 0.16);
+      this.showSpeechBubble(t('greet_walk'), newItem.x, newItem.y - 0.16);
     }
     this.emitStateChange();
   }
@@ -1039,7 +1040,7 @@ export class RoomScene extends Phaser.Scene {
     if (lastItem) {
       this.audio.playSfx('place');
       this.spawnFloatingEmojis(lastItem.x, lastItem.y, ['✨', '🎀', '♪'], 4);
-      this.showSpeechBubble(`${entries.length}個のパーツを追加したよ♪`, lastItem.x, lastItem.y - 0.16);
+      this.showSpeechBubble(t('parts_added', { n: entries.length }), lastItem.x, lastItem.y - 0.16);
       this.emitStateChange();
     }
     return entries.length;
@@ -2186,7 +2187,7 @@ export class RoomScene extends Phaser.Scene {
     this.activeExpressionTimer = 1.7;
     this.refreshAllTransforms();
 
-    const lines = ['えへへ♪', 'なあに？', 'ふふっ！', 'わぁ、よんだ？','どうしたの？'];
+    const lines = [t('call_1'), t('call_2'), t('call_3'), t('call_4'), t('call_5')];
     const msg = lines[Math.floor(Math.random() * lines.length)];
     this.showSpeechBubble(msg, item.x, item.y - 0.16);
     this.emitStateChange();
@@ -2195,7 +2196,7 @@ export class RoomScene extends Phaser.Scene {
   private triggerPetReaction(item: RoomItemData, normX: number, normY: number, isRub = false): void {
     if (!this.settings.globalPetEnabled || !item.care.pettable) {
       if (!isRub) {
-        this.showSpeechBubble('このパーツはなでられないよ', normX, normY - 0.08);
+        this.showSpeechBubble(t('cannot_pet_part'), normX, normY - 0.08);
       }
       return;
     }
@@ -2235,7 +2236,7 @@ export class RoomScene extends Phaser.Scene {
     }
 
     if (!isRub) {
-      const lines = ['なでなでうれしい♪', 'えへへ、ぽかぽか♡', 'わぁ、なでてくれた！', 'ごきげん〜✨','ありがとう〜！','うれしいな！'];
+      const lines = [t('pet_happy'), t('pet_warm'), t('pet_thanks'), t('pet_good'), t('pet_thanks2'), t('pet_happy2')];
       const msg = lines[Math.floor(Math.random() * lines.length)];
       this.showSpeechBubble(msg, item.x, item.y - 0.16);
     }
@@ -2243,7 +2244,7 @@ export class RoomScene extends Phaser.Scene {
 
   private triggerFeedReaction(target: RoomItemData, food?: RoomItemData): void {
     if (!this.settings.globalFeedEnabled || !target.care.feedable) {
-      this.showSpeechBubble('「ごはん」はいまあげられないよ', target.x, target.y - 0.14);
+      this.showSpeechBubble(t('cannot_feed_now'), target.x, target.y - 0.14);
       return;
     }
     if (food) {
@@ -2295,7 +2296,7 @@ export class RoomScene extends Phaser.Scene {
       this.refreshAllTransforms();
     }
 
-    const lines = ['もぐもぐ……','おいしい！', 'しあわせ〜♪', 'ごちそうさま！', 'ほっぺがおちそう〜','これだいすきなんだ！'];
+    const lines = [t('feed_mog'), t('feed_delicious'), t('feed_happy'), t('feed_thanks2'), t('feed_cheek2'), t('feed_love')];
     this.showSpeechBubble(lines[Math.floor(Math.random() * lines.length)], target.x, target.y - 0.18);
   }
 
@@ -2483,7 +2484,7 @@ export class RoomScene extends Phaser.Scene {
             entry.reactTimer = 0.3;
             entry.reactScaleBoost = 0.1;
             this.spawnFloatingEmojis(entry.data.x, entry.data.y - 0.05, ['✨', '💖', '♪'], 3);
-            this.showSpeechBubble('ついたよ♪', entry.data.x, entry.data.y - 0.16);
+            this.showSpeechBubble(t('arrived'), entry.data.x, entry.data.y - 0.16);
             this.audio.playSfx('place');
           }
         } else {
