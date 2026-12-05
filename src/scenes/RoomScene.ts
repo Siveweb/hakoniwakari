@@ -69,6 +69,89 @@ export class RoomScene extends Phaser.Scene {
   private selectionGraphics!: Phaser.GameObjects.Graphics;
   private photoFrameGraphics!: Phaser.GameObjects.Graphics;
   private speechBubbleContainer?: Phaser.GameObjects.Container;
+  private static readonly MAX_LEVEL = 10;
+  private static readonly DECAY_GRACE_DAYS = 2;
+  private static readonly DECAY_PER_DAY = 10;
+  private lastLevel = 1;
+  private decayApplied = false;
+  private needForNextLevel(level: number): number { return 50 + (level - 1) * 30; }
+  private totalNeededForLevel(level: number): number {
+    let total = 0;
+    for (let i = 1; i < level; i++) total += this.needForNextLevel(i);
+    return total;
+  }
+  public getLevel(): number {
+    const s: any = this.settings as any;
+    if (typeof s.level === 'number' && s.level >= 1) return Math.min(10, s.level);
+    let lv = 1;
+    while (lv < 10 && (this.settings.affection || 0) >= this.totalNeededForLevel(lv + 1)) lv++;
+    return lv;
+  }
+  public getLevelProgress(): { level: number; inLevel: number; need: number } {
+    const lv = this.getLevel();
+    if (lv >= 10) return { level: lv, inLevel: 0, need: 0 };
+    const base = this.totalNeededForLevel(lv);
+    const need = this.needForNextLevel(lv);
+    const aff = Math.max(0, this.settings.affection || 0);
+    return { level: lv, inLevel: Math.max(0, Math.min(need, aff - base)), need };
+  }
+  private todayKey(): string {
+    const d = new Date();
+    return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  }
+  private daysSince(dateKey: string): number {
+    if (!dateKey) return 0;
+    const [y, m, d] = dateKey.split('-').map(Number);
+    if (!y || !m || !d) return 0;
+    const then = new Date(y, m - 1, d).getTime();
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    return Math.max(0, Math.floor((today - then) / 86400000));
+  }
+  public applyDecayIfNeeded(): void {
+    if (this.decayApplied) return;
+    this.decayApplied = true;
+    const s: any = this.settings as any;
+    if (!s.lastVisitDate) { s.lastVisitDate = this.todayKey(); return; }
+    const days = this.daysSince(s.lastVisitDate);
+    // 毎日会ってたらここで終わり。寂しいセリフは出ない
+    if (days <= 2) { s.lastVisitDate = this.todayKey(); return; }
+    const decay = (days - 2) * 10;
+    const before = this.settings.affection || 0;
+    this.settings.affection = Math.max(0, before - decay);
+    let lv = this.getLevel();
+    while (lv > 1 && this.settings.affection < this.totalNeededForLevel(lv)) { lv--; s.level = lv; }
+    s.level = lv;
+    this.lastLevel = lv;
+    s.lastVisitDate = this.todayKey();
+    if (decay > 0 && before > 0) {
+      const anchor = this.getCharacterAnchorItem();
+      const x = anchor ? anchor.x : 0.5;
+      const y = anchor ? anchor.y : 0.6;
+      this.showSpeechBubble('寂しかったよ〜！', x, y - 0.16);
+    }
+  }
+  private checkLevelUp(): void {
+    const s: any = this.settings as any;
+    const lv = this.getLevel();
+    this.lastLevel = lv;
+    if (lv >= 10) return;
+    const nextNeed = this.totalNeededForLevel(lv + 1);
+    if ((this.settings.affection || 0) < nextNeed) return;
+    if (s.lastLevelUpDate === this.todayKey()) return;
+    const newLv = lv + 1;
+    s.level = newLv;
+    s.lastLevelUpDate = this.todayKey();
+    this.lastLevel = newLv;
+    const anchor = this.getCharacterAnchorItem();
+    const x = anchor ? anchor.x : 0.5;
+    const y = anchor ? anchor.y : 0.6;
+    this.spawnFloatingEmojis(x, y - 0.05, ['🎉', '✨', '💖', '⭐', '♪'], 5);
+    this.showSpeechBubble(newLv >= 10 ? `レベルMAX！ Lv.10 になったよ♪` : `レベルアップ！ Lv.${newLv} になったよ♪`, x, y - 0.16);
+    this.audio.playSfx('place');
+    this.emitStateChange();
+  }
+  public syncLevel(): void { this.lastLevel = this.getLevel(); }
   private speechBubbleTimer = 0;
 
   // Dragging & rub/tap state
@@ -147,6 +230,7 @@ export class RoomScene extends Phaser.Scene {
     this.bindPointerEvents();
 
     this.resizeHandler = () => {
+    this.applyDecayIfNeeded();
       this.layoutRoomBackdrop();
       this.refreshAllTransforms();
       this.redrawPhotoFrame();
@@ -379,6 +463,8 @@ export class RoomScene extends Phaser.Scene {
   }
 
   public getRoomData(): Pg2vSaveData {
+    // 保存する時は、今日を会った日に更新しておく (毎日開いてたら寂しいセリフは出ない)
+    (this.settings as any).lastVisitDate = this.todayKey();
     return {
       format: 'pg2v',
       version: 1,
@@ -1980,7 +2066,6 @@ export class RoomScene extends Phaser.Scene {
             it.y = Phaser.Math.Clamp(init.y + dyNorm, 0.12, 0.92);
           }
         }
-        // ご飯モード: 持ってる間だけ、ご飯をキャラPNGの上に重ねて見せる
         if (this.mode === 'feed') {
           const draggedFood = this.items.find((it) => it.id === this.draggingItemId);
           if (draggedFood && draggedFood.care.isFood) {
@@ -2020,7 +2105,6 @@ export class RoomScene extends Phaser.Scene {
               const dist = Math.hypot(dragged.x - target.x, dragged.y - target.y);
               if (dist < 0.22) {
                 this.triggerFeedReaction(target, dragged);
-                // ここでは戻さない: triggerFeedReaction側が1秒間重ねて見せてから、持つ前の位置に戻す
               }
             }
           }
@@ -2119,6 +2203,7 @@ export class RoomScene extends Phaser.Scene {
     this.audio.playSfx(canAffection ? 'pet' : 'swap');
     if (canAffection) {
       this.settings.affection += 1;
+      this.checkLevelUp();
     }
 
     this.spawnFloatingEmojis(normX, normY - 0.04, ['✨', '💕', '♪', '😊'], 3);
@@ -2159,6 +2244,7 @@ export class RoomScene extends Phaser.Scene {
       this.lastPetSfxAt = now;
       this.audio.playSfx('pet');
       this.settings.affection += 1;
+      this.checkLevelUp();
       this.emitStateChange();
     }
 
@@ -2199,31 +2285,26 @@ export class RoomScene extends Phaser.Scene {
       this.showSpeechBubble('「ごはん」反応はオフ中だよ', target.x, target.y - 0.14);
       return;
     }
-    // 食べさせる間だけ、ご飯をキャラPNGの上に重ねる
-    // 持つ前の位置をここで必ず覚えておく
     if (food) {
       const saved = this.dragInitialPositions.get(food.id);
-      // ドラッグ開始位置 = 持つ前の位置。なければ今の位置
       const origX = saved ? saved.x : food.x;
       const origY = saved ? saved.y : food.y;
       const foodId = food.id;
       food.x = target.x;
       food.y = target.y - 0.03;
       this.refreshAllTransforms();
-      // 食べ終わったら、フェードなしで持つ前と同じ位置に戻す
-      // レイヤー順は data.depth を触ってないので、自動で元の順番に戻る
       this.time.delayedCall(1000, () => {
         const f = this.items.find((it) => it.id === foodId);
         if (!f) return;
-        if (this.draggingItemId === foodId) return; // その間にまた持たれてたら戻さない
-        f.x = origX;
-        f.y = origY;
+        if (this.draggingItemId === foodId) return;
+        f.x = origX; f.y = origY;
         this.refreshAllTransforms();
       });
     }
 
     this.audio.playSfx('feed');
     this.settings.affection += 2;
+    this.checkLevelUp();
     this.emitStateChange();
 
     const emojis = food?.textureKey === 'food_pudding'
@@ -2622,7 +2703,6 @@ export class RoomScene extends Phaser.Scene {
       sprite.setScale(finalScale);
       sprite.setAngle(finalAngle);
       sprite.setFlipX(finalFlipX);
-      // 持ってる間だけ最前面。持ってない時は元のレイヤー順のまま
       if (this.mode === 'feed' && this.draggingItemId === data.id && data.care.isFood) {
         sprite.setDepth(5000);
       } else {
