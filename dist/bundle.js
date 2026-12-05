@@ -143579,11 +143579,16 @@
     const width = container.clientWidth || window.innerWidth || 1280;
     const height = container.clientHeight || window.innerHeight || 720;
     const game = new import_phaser2.default.Game({
-      type: import_phaser2.default.CANVAS,
+      // ガビガビの原因はここ: CANVAS だと iPhoneの高画質が使えない
+      // AUTO (WEBGL) にして、resolution で Retina対応する
+      type: import_phaser2.default.AUTO,
       parent: "phaser-container",
       width,
       height,
       backgroundColor: "#f5e6dc",
+      // iPhoneは devicePixelRatio が 2〜3 あるので、その分細かく描く
+      resolution: Math.min(window.devicePixelRatio || 1, 3),
+      pixelArt: false,
       scale: {
         mode: import_phaser2.default.Scale.RESIZE,
         autoCenter: import_phaser2.default.Scale.CENTER_BOTH
@@ -143591,7 +143596,9 @@
       render: {
         mipmapFilter: "LINEAR_MIPMAP_LINEAR",
         antialias: true,
-        preserveDrawingBuffer: true
+        roundPixels: false,
+        preserveDrawingBuffer: true,
+        powerPreference: "high-performance"
       },
       callbacks: {
         postBoot: (bootedGame) => {
