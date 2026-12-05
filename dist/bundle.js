@@ -139528,8 +139528,6 @@
     photoFrameGraphics;
     speechBubbleContainer;
     static MAX_LEVEL = 10;
-    static DECAY_GRACE_DAYS = 2;
-    static DECAY_PER_DAY = 10;
     lastLevel = 1;
     decayApplied = false;
     needForNextLevel(level) {
@@ -139911,6 +139909,7 @@
       };
     }
     getSettings() {
+      this.syncLevel();
       return { ...this.settings };
     }
     getItems() {
@@ -141074,13 +141073,18 @@
         }
         const topItem = this.pickTopItemFromOver(currentlyOver);
         if (!topItem) {
+          const { wallH } = this.getRoomMetrics();
+          const tapNorm0 = this.screenToNorm(pointer.x, pointer.y);
+          if (pointer.y < wallH) {
+            this.spawnTapRipple(tapNorm0.x, tapNorm0.y);
+            return;
+          }
           if (this.mode === "feed") {
-            const nx = pointer.x / w, ny = pointer.y / h;
             let nearest = null;
             let best = 0.18;
             for (const it of this.items) {
               if (!it.care.isFood) continue;
-              const d = Math.hypot(it.x - nx, it.y - ny);
+              const d = Math.hypot(it.x - tapNorm0.x, it.y - tapNorm0.y);
               if (d < best) {
                 best = d;
                 nearest = it;
@@ -141093,15 +141097,15 @@
               return;
             }
           }
-          this.pendingEmptyTap = { x: pointer.x / w, y: pointer.y / h };
-          this.spawnTapRipple(pointer.x / w, pointer.y / h);
+          this.pendingEmptyTap = { x: tapNorm0.x, y: tapNorm0.y };
+          this.spawnTapRipple(tapNorm0.x, tapNorm0.y);
           if (this.mode === "move") {
             this.selectItem(null);
           }
           return;
         }
         if (this.mode === "pet") {
-          this.triggerPetReaction(topItem, pointer.x / w, pointer.y / h, false);
+          this.triggerPetReaction(topItem, this.screenToNorm(pointer.x, pointer.y).x, this.screenToNorm(pointer.x, pointer.y).y, false);
           return;
         }
         if (this.mode === "feed") {
@@ -141133,14 +141137,14 @@
         if (this.isPointerDown && this.mode === "pet") {
           if (hitItem && Math.hypot(pointer.x - this.lastRubPointerPos.x, pointer.y - this.lastRubPointerPos.y) >= 2) {
             this.lastRubPointerPos.set(pointer.x, pointer.y);
-            this.triggerPetReaction(hitItem, pointer.x / w, pointer.y / h, true);
+            this.triggerPetReaction(hitItem, this.screenToNorm(pointer.x, pointer.y).x, this.screenToNorm(pointer.x, pointer.y).y, true);
           }
           return;
         }
         if (this.isPointerDown && !this.draggingItemId && !this.draggingStickerId) {
           if ((this.mode === "move" || this.mode === "photo") && hitItem && this.settings.globalPetEnabled && hitItem.care.pettable && this.isCharacterItem(hitItem) && Math.hypot(pointer.x - this.lastRubPointerPos.x, pointer.y - this.lastRubPointerPos.y) >= 3) {
             this.lastRubPointerPos.set(pointer.x, pointer.y);
-            this.triggerPetReaction(hitItem, pointer.x / w, pointer.y / h, true);
+            this.triggerPetReaction(hitItem, this.screenToNorm(pointer.x, pointer.y).x, this.screenToNorm(pointer.x, pointer.y).y, true);
           }
           return;
         }
@@ -141175,7 +141179,7 @@
             }
             if (now <= this.hoverRubActiveUntil && Math.hypot(pointer.x - this.lastRubPointerPos.x, pointer.y - this.lastRubPointerPos.y) >= 3) {
               this.lastRubPointerPos.set(pointer.x, pointer.y);
-              this.triggerPetReaction(hitItem, pointer.x / w, pointer.y / h, true);
+              this.triggerPetReaction(hitItem, this.screenToNorm(pointer.x, pointer.y).x, this.screenToNorm(pointer.x, pointer.y).y, true);
             }
           } else {
             this.hoverRubItemId = null;
@@ -141190,8 +141194,9 @@
           return;
         }
         this.dragMoved = true;
-        const dxNorm = (pointer.x - this.dragStartPointer.x) / w;
-        const dyNorm = (pointer.y - this.dragStartPointer.y) / h;
+        const { stageW, stageH } = this.getRoomMetrics();
+        const dxNorm = (pointer.x - this.dragStartPointer.x) / stageW;
+        const dyNorm = (pointer.y - this.dragStartPointer.y) / stageH;
         if (this.draggingStickerId) {
           const init = this.dragInitialPositions.get(this.draggingStickerId);
           const st = this.stickers.find((s) => s.id === this.draggingStickerId);
@@ -141251,9 +141256,9 @@
           } else if (dragged && !this.dragMoved) {
             if (this.mode === "move" || this.mode === "photo" && this.photoExpressionOverride === null) {
               if (this.isCharacterItem(dragged)) {
-                this.triggerTapReaction(dragged, pointer.x / w, pointer.y / h);
+                this.triggerTapReaction(dragged, this.screenToNorm(pointer.x, pointer.y).x, this.screenToNorm(pointer.x, pointer.y).y);
               } else if (dragged.care.pettable && this.settings.globalPetEnabled) {
-                this.triggerPetReaction(dragged, pointer.x / w, pointer.y / h, false);
+                this.triggerPetReaction(dragged, this.screenToNorm(pointer.x, pointer.y).x, this.screenToNorm(pointer.x, pointer.y).y, false);
               }
             }
           }
@@ -141308,8 +141313,10 @@
     requestCharacterMoveTo(normX, normY) {
       const anchor = this.getCharacterAnchorItem() ?? this.getFaceLayerItem();
       if (!anchor) return;
+      const wallNormY = this.screenToNorm(0, this.getRoomMetrics().wallH).y;
+      const floorTop = Math.max(0.18, wallNormY + 0.02);
       const targetX = import_phaser.default.Math.Clamp(normX, 0.12, 0.88);
-      const targetY = import_phaser.default.Math.Clamp(normY, 0.18, 0.88);
+      const targetY = import_phaser.default.Math.Clamp(normY, floorTop, 0.88);
       if (Math.hypot(anchor.x - targetX, anchor.y - targetY) < 0.03) {
         this.triggerTapReaction(anchor, targetX, targetY);
         return;
