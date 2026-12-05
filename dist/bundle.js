@@ -141177,6 +141177,7 @@
         this.draggingItemId = null;
         this.draggingStickerId = null;
         this.dragInitialPositions.clear();
+        this.refreshAllTransforms();
       });
     }
     findNearestFeedable(food) {
@@ -141298,11 +141299,7 @@
       this.audio.playSfx("feed");
       this.settings.affection += 2;
       this.emitStateChange();
-      const foodName = `${food?.label ?? ""} ${food?.textureKey ?? ""}`.toLowerCase();
-      const isSpicy = foodName.includes("\u30AD\u30E0\u30C1") || foodName.includes("kimchi") || foodName.includes("\u8F9B") || foodName.includes("\u5510\u8F9B\u5B50") || foodName.includes("\u30AB\u30EC\u30FC") || foodName.includes("\u9EBB\u5A46") || foodName.includes("curry") || foodName.includes("spicy");
-      const isSour = foodName.includes("\u3059\u3063\u3071") || foodName.includes("\u9178\u3063\u3071") || foodName.includes("\u30EC\u30E2\u30F3") || foodName.includes("\u6885") || foodName.includes("lemon");
-      const isSweet = foodName.includes("\u30D7\u30EA\u30F3") || foodName.includes("\u30D1\u30F3\u30B1\u30FC\u30AD") || foodName.includes("\u30B1\u30FC\u30AD") || foodName.includes("\u7518") || foodName.includes("\u30C1\u30E7\u30B3") || foodName.includes("\u30A2\u30A4\u30B9") || foodName.includes("\u30AF\u30C3\u30AD\u30FC") || foodName.includes("pudding") || foodName.includes("pancake") || foodName.includes("cake");
-      const emojis = isSpicy ? ["\u{1F336}\uFE0F", "\u{1F525}", "\u{1F60B}", "\u{1F496}"] : isSour ? ["\u{1F34B}", "\u{1F60B}", "\u2728", "\u{1F496}"] : food?.textureKey === "food_pudding" ? ["\u{1F36E}", "\u{1F496}", "\u{1F60B}", "\u2728"] : food?.textureKey === "food_pancake" ? ["\u{1F95E}", "\u{1F496}", "\u{1F60B}", "\u{1F353}"] : ["\u{1F370}", "\u{1F496}", "\u{1F60B}", "\u2728"];
+      const emojis = food?.textureKey === "food_pudding" ? ["\u{1F36E}", "\u{1F496}", "\u{1F60B}", "\u2728"] : food?.textureKey === "food_pancake" ? ["\u{1F95E}", "\u{1F496}", "\u{1F60B}", "\u{1F353}"] : ["\u{1F370}", "\u{1F496}", "\u{1F60B}", "\u2728"];
       this.spawnFloatingEmojis(target.x, target.y - 0.08, emojis, 5);
       const reactIds = target.groupTag === "character" ? this.items.filter((it) => it.groupTag === "character").map((it) => it.id) : [target.id];
       for (const id of reactIds) {
@@ -141318,7 +141315,7 @@
         this.activeExpressionTimer = 2;
         this.refreshAllTransforms();
       }
-      const lines = isSpicy ? ["\u8F9B\u3063\uFF01\u3067\u3082\u7F8E\u5473\u3057\u3044\u301C\u{1F525}", "\u30D2\u30EA\u30D2\u30EA\u3059\u308B\u301C\uFF01\u3067\u3082\u597D\u304D\u2661", "\u8F9B\u3044\u306E\u304C\u30AF\u30BB\u306B\u306A\u308B\u301C\uFF01", "\u3082\u3050\u3082\u3050\u2026\u8F9B\u3046\u307E\u3063\uFF01"] : isSour ? ["\u3059\u3063\u3071\u301C\uFF01\u3067\u3082\u7F8E\u5473\u3057\u3044\u266A", "\u304D\u3085\u30FC\u3063\u3066\u306A\u308B\u301C\u{1F34B}", "\u3082\u3050\u3082\u3050\u2026\u3059\u3063\u3071\u3046\u307E\u3063\uFF01"] : isSweet ? ["\u3042\u307E\u304F\u3066\u3057\u3042\u308F\u305B\u301C\u266A", "\u3082\u3050\u3082\u3050\u2026\u3042\u307E\u301C\u3044\u2661", "\u307B\u3063\u307A\u304C\u843D\u3061\u305D\u3046\u2728", "\u3054\u3061\u305D\u3046\u3055\u307E\u2661"] : ["\u3082\u3050\u3082\u3050\u2026\u304A\u3044\u3057\u3044\uFF01", "\u3054\u3061\u305D\u3046\u3055\u307E\u2661", "\u307B\u3063\u307A\u304C\u843D\u3061\u305D\u3046\u2728", "\u304A\u304B\u308F\u308A\u307B\u3057\u3044\u306A\u266A"];
+      const lines = ["\u3082\u3050\u3082\u3050\u2026\u304A\u3044\u3057\u3044\uFF01", "\u3042\u307E\u304F\u3066\u3057\u3042\u308F\u305B\u301C\u266A", "\u3054\u3061\u305D\u3046\u3055\u307E\u2661", "\u307B\u3063\u307A\u304C\u843D\u3061\u305D\u3046\u2728"];
       this.showSpeechBubble(lines[Math.floor(Math.random() * lines.length)], target.x, target.y - 0.18);
     }
     spawnFloatingEmojis(normX, normY, pool, count) {
@@ -141612,7 +141609,8 @@
         sprite.setScale(finalScale);
         sprite.setAngle(finalAngle);
         sprite.setFlipX(finalFlipX);
-        sprite.setDepth(data.depth);
+        const isHeldFood = this.draggingItemId === data.id && Boolean(data.care.isFood);
+        sprite.setDepth(isHeldFood ? 9e3 : data.depth);
       }
       const curExpr = this.getCurrentExpression();
       if (curExpr !== this.lastDisplayedExpression) {
