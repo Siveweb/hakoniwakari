@@ -23,7 +23,7 @@ jobs:
           node-version: '24'
 
       - run: npm install
-      - run: npx esbuild src/main.ts --bundle --outfile=dist/bundle.js --format=iife
+      - run: npx esbuild src/main.ts --bundle --minify --format=iife --external:phaser --outfile=dist/bundle.js
       - run: ls -lh dist/bundle.js
 
       - name: Commit rebuilt bundle.js
