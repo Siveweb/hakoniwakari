@@ -1816,7 +1816,6 @@ export class RoomScene extends Phaser.Scene {
 
       const topItem = this.pickTopItemFromOver(currentlyOver);
       if (!topItem) {
-        // ご飯モード: 空タップでも近くのご飯をつまんで運べるようにする（スワイプで運ぶ）
         if (this.mode === 'feed') {
           const nx = pointer.x / w, ny = pointer.y / h;
           let nearest: any = null; let best = 0.18;
@@ -1981,6 +1980,20 @@ export class RoomScene extends Phaser.Scene {
             it.y = Phaser.Math.Clamp(init.y + dyNorm, 0.12, 0.92);
           }
         }
+        // ご飯モード: 持ってる間だけ、ご飯をキャラPNGの上に重ねて見せる
+        if (this.mode === 'feed') {
+          const draggedFood = this.items.find((it) => it.id === this.draggingItemId);
+          if (draggedFood && draggedFood.care.isFood) {
+            const target = this.findNearestFeedable(draggedFood);
+            if (target) {
+              const d = Math.hypot(draggedFood.x - target.x, draggedFood.y - target.y);
+              if (d < 0.22) {
+                draggedFood.x += (target.x - draggedFood.x) * 0.45;
+                draggedFood.y += ((target.y - 0.03) - draggedFood.y) * 0.45;
+              }
+            }
+          }
+        }
         this.refreshAllTransforms();
       }
     });
@@ -1989,7 +2002,7 @@ export class RoomScene extends Phaser.Scene {
       const { w, h } = this.getRoomMetrics();
       // 空タップ確定: ドラッグしていなければキャラをタップ位置へ
       if (this.pendingEmptyTap && !this.dragMoved && !this.draggingItemId && !this.draggingStickerId) {
-        if (this.mode === 'move') {
+        if (this.mode === 'move' || this.mode === 'pet') {
           this.requestCharacterMoveTo(this.pendingEmptyTap.x, this.pendingEmptyTap.y);
         }
       }
@@ -2005,13 +2018,9 @@ export class RoomScene extends Phaser.Scene {
             } else {
               // Dropped food near feedable target
               const dist = Math.hypot(dragged.x - target.x, dragged.y - target.y);
-              if (dist < 0.16) {
+              if (dist < 0.22) {
                 this.triggerFeedReaction(target, dragged);
-                const init = this.dragInitialPositions.get(dragged.id);
-                if (init) {
-                  dragged.x = init.x;
-                  dragged.y = init.y;
-                }
+                // ここでは戻さない: triggerFeedReaction側が1秒間重ねて見せてから戻す
               }
             }
           }
@@ -2186,6 +2195,22 @@ export class RoomScene extends Phaser.Scene {
   }
 
   private triggerFeedReaction(target: RoomItemData, food?: RoomItemData): void {
+    // 持ってない時はレイヤー順を変えない。位置だけキャラに重ねて、1秒後に元の場所に戻す
+    if (food) {
+      const initPos = { x: food.x, y: food.y };
+      food.x = target.x;
+      food.y = target.y - 0.03;
+      this.refreshAllTransforms();
+      this.time.delayedCall(1000, () => {
+        if (this.dragInitialPositions.get(food.id)) {
+          const init = this.dragInitialPositions.get(food.id)!;
+          food.x = init.x; food.y = init.y;
+        } else {
+          food.x = initPos.x; food.y = initPos.y;
+        }
+        this.refreshAllTransforms();
+      });
+    }
     if (!this.settings.globalFeedEnabled || !target.care.feedable) {
       this.showSpeechBubble('「ごはん」反応はオフ中だよ', target.x, target.y - 0.14);
       return;
@@ -2591,7 +2616,12 @@ export class RoomScene extends Phaser.Scene {
       sprite.setScale(finalScale);
       sprite.setAngle(finalAngle);
       sprite.setFlipX(finalFlipX);
-      sprite.setDepth(data.depth);
+      // ご飯モード: 持ってる間だけ最前面に。持ってない時は絶対に元のレイヤー順のまま
+      if (this.mode === 'feed' && this.draggingItemId === data.id && data.care.isFood) {
+        sprite.setDepth(5000);
+      } else {
+        sprite.setDepth(data.depth);
+      }
     }
 
     const curExpr = this.getCurrentExpression();
