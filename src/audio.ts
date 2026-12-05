@@ -7,6 +7,7 @@ export class AudioManager {
   private bgm?: Phaser.Sound.BaseSound;
   private muted = false;
   private started = false;
+  private bgmPausedByCustom = false;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
@@ -14,7 +15,7 @@ export class AudioManager {
 
   public unlockAndStartBgm(): void {
     if (this.started) {
-      if (this.bgm && !this.bgm.isPlaying && !this.muted) {
+      if (this.bgm && !this.bgm.isPlaying && !this.muted && !this.bgmPausedByCustom) {
         this.bgm.play({ loop: true, volume: 0.34 });
       }
       return;
@@ -32,11 +33,37 @@ export class AudioManager {
     }
   }
 
+  // 好きな曲がBGMになる時だけ、元のBGMを止める。なでる音・ごはんの音はそのまま鳴るよ
+  public pauseBgm(): void {
+    this.bgmPausedByCustom = true;
+    try {
+      if (this.bgm && this.bgm.isPlaying) {
+        this.bgm.pause();
+      }
+    } catch {}
+  }
+
+  public resumeBgm(): void {
+    this.bgmPausedByCustom = false;
+    try {
+      if (!this.started || this.muted || !this.bgm) return;
+      if (!this.bgm.isPlaying) {
+        // pause() してたら resume、まだ鳴ってなければ play
+        const anyBgm = this.bgm as unknown as { resume?: () => void };
+        if (typeof anyBgm.resume === 'function') {
+          anyBgm.resume();
+        } else {
+          this.bgm.play({ loop: true, volume: 0.34 });
+        }
+      }
+    } catch {}
+  }
+
   public setMuted(muted: boolean): void {
     this.muted = muted;
     try {
       this.scene.sound.mute = muted;
-      if (!muted && this.started && this.bgm && !this.bgm.isPlaying) {
+      if (!muted && this.started && this.bgm && !this.bgm.isPlaying && !this.bgmPausedByCustom) {
         this.bgm.play({ loop: true, volume: 0.34 });
       }
     } catch {
