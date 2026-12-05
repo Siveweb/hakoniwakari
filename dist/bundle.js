@@ -143426,6 +143426,142 @@
     }
   };
 
+  // src/customMusic.ts
+  var DB = "utau-no-life-music-db";
+  var STORE = "songs";
+  function openDb() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB, 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE, { keyPath: "id" });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  async function dbAll() {
+    const db = await openDb();
+    const v = await new Promise((res, rej) => {
+      const tx = db.transaction(STORE, "readonly");
+      const r = tx.objectStore(STORE).getAll();
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    db.close();
+    return v;
+  }
+  async function dbPut(s) {
+    const db = await openDb();
+    await new Promise((res, rej) => {
+      const tx = db.transaction(STORE, "readwrite");
+      tx.objectStore(STORE).put(s);
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error);
+    });
+    db.close();
+  }
+  async function dbDel(id) {
+    const db = await openDb();
+    await new Promise((res, rej) => {
+      const tx = db.transaction(STORE, "readwrite");
+      tx.objectStore(STORE).delete(id);
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error);
+    });
+    db.close();
+  }
+  function initCustomMusic(opts) {
+    const audio = new Audio();
+    audio.loop = true;
+    audio.preload = "auto";
+    let songs = [];
+    let currentId = null;
+    let currentUrl = null;
+    const btn = document.createElement("button");
+    btn.textContent = "\u266A \u66F2";
+    btn.type = "button";
+    Object.assign(btn.style, { position: "fixed", right: "12px", bottom: "12px", zIndex: "9999", padding: "8px 12px", borderRadius: "999px", border: "none", background: "#ff8fb2", color: "#fff", fontWeight: "700", fontSize: "14px", boxShadow: "0 4px 12px rgba(0,0,0,.2)" });
+    document.body.appendChild(btn);
+    const panel = document.createElement("div");
+    panel.style.cssText = "position:fixed;right:12px;bottom:52px;z-index:9999;width:250px;max-height:60vh;overflow:auto;background:#fff;border-radius:16px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none;font-size:13px;color:#5b3a3a;";
+    panel.innerHTML = `
+    <div style="font-weight:800;margin-bottom:8px;">\u266A \u597D\u304D\u306A\u66F2</div>
+    <div style="font-size:11px;opacity:.7;margin-bottom:8px;">mp3 / m4a / wav / ogg \u304C\u5165\u308C\u3089\u308C\u308B\u3088\u3002\u30BF\u30D6\u3092\u9589\u3058\u3066\u3082\u6B8B\u308B\u3088\u3002</div>
+    <label style="display:block;background:#fff0f4;border:1.5px dashed #ff8fb2;border-radius:10px;padding:10px;text-align:center;cursor:pointer;">\uFF0B \u66F2\u3092\u8FFD\u52A0\u3059\u308B<input type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" style="display:none;"></label>
+    <div class="song-list" style="margin-top:10px;display:flex;flex-direction:column;gap:6px;"></div>
+    <div style="margin-top:10px;display:flex;gap:6px;align-items:center;"><span>\u97F3\u91CF</span><input type="range" min="0" max="1" step="0.05" value="0.7" style="flex:1;"><button type="button" class="stop-btn" style="padding:4px 10px;border-radius:999px;border:1px solid #ddd;background:#fff;">\u6B62\u3081\u308B</button></div>
+    <div style="font-size:11px;opacity:.6;margin-top:8px;">\u203B \u518D\u751F\u4E2D\u306F\u5143\u306EBGM\u304C\u6B62\u307E\u3063\u3066\u3001\u3053\u3063\u3061\u304CBGM\u306B\u306A\u308B\u3088\u3002\u6B62\u3081\u305F\u3089\u5143\u306EBGM\u306B\u623B\u308B\u3088</div>
+  `;
+    document.body.appendChild(panel);
+    const fileInput = panel.querySelector('input[type="file"]');
+    const listEl = panel.querySelector(".song-list");
+    const volEl = panel.querySelector('input[type="range"]');
+    const stopBtn = panel.querySelector(".stop-btn");
+    audio.volume = 0.7;
+    btn.addEventListener("click", () => {
+      panel.style.display = panel.style.display === "none" ? "block" : "none";
+    });
+    volEl.addEventListener("input", () => {
+      audio.volume = Number(volEl.value);
+    });
+    const stopCustom = () => {
+      audio.pause();
+      currentId = null;
+      opts?.onCustomStop?.();
+      render();
+    };
+    stopBtn.addEventListener("click", stopCustom);
+    function play(song) {
+      if (currentUrl) URL.revokeObjectURL(currentUrl);
+      currentUrl = URL.createObjectURL(song.blob);
+      currentId = song.id;
+      audio.src = currentUrl;
+      opts?.onCustomPlay?.();
+      void audio.play().catch(() => {
+      });
+      render();
+    }
+    function render() {
+      listEl.innerHTML = songs.length === 0 ? '<div style="opacity:.6;">\u307E\u3060\u66F2\u304C\u306A\u3044\u3088</div>' : "";
+      for (const s of songs) {
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex;gap:6px;align-items:center;background:#fff8fa;border-radius:10px;padding:6px 8px;";
+        const isPlaying = s.id === currentId && !audio.paused;
+        row.innerHTML = `<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${isPlaying ? "\u25B6 " : ""}${s.name}</span><button type="button" class="play">\u518D\u751F</button><button type="button" class="del">\xD7</button>`;
+        row.querySelector(".play").addEventListener("click", () => {
+          if (s.id === currentId && !audio.paused) {
+            stopCustom();
+          } else play(s);
+        });
+        row.querySelector(".del").addEventListener("click", async () => {
+          await dbDel(s.id);
+          if (s.id === currentId) {
+            audio.pause();
+            currentId = null;
+            opts?.onCustomStop?.();
+          }
+          songs = songs.filter((x) => x.id !== s.id);
+          render();
+        });
+        listEl.appendChild(row);
+      }
+    }
+    fileInput.addEventListener("change", async () => {
+      const f = fileInput.files?.[0];
+      if (!f) return;
+      const song = { id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, name: f.name.replace(/\.(mp3|m4a|wav|ogg)$/i, ""), blob: f };
+      await dbPut(song);
+      songs.push(song);
+      fileInput.value = "";
+      render();
+      play(song);
+    });
+    void dbAll().then((v) => {
+      songs = v;
+      render();
+    });
+  }
+
   // src/main.ts
   function enableTileSpriteHardwareRepeat(game) {
     const nodes = game.renderer?.renderNodes;
@@ -143543,6 +143679,20 @@
     syncWindowGameState();
     roomScene.onReady(async () => {
       appUI = new AppUI(roomScene);
+      initCustomMusic({
+        onCustomPlay: () => {
+          const a = roomScene.audio;
+          if (a.pauseBgm) a.pauseBgm();
+          else a.setMuted?.(true);
+        },
+        onCustomStop: () => {
+          const a = roomScene.audio;
+          const muted = roomScene.getSettings().muted;
+          if (a.resumeBgm) {
+            if (!muted) a.resumeBgm();
+          } else if (!muted) a.setMuted?.(false);
+        }
+      });
       const saved = await loadSavedState(null);
       if (saved && Array.isArray(saved.items) && saved.items.length > 0) {
         await roomScene.loadRoomData(saved, true);
