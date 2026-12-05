@@ -1110,19 +1110,19 @@
         <p class="title-desc" data-i18n="desc">OCやFAキャラクターのパーツPNGや家具を箱庭のお部屋に並べて、なでたり、ごはんをあげたり、写真撮影を楽しめるツールです。</p>
         <div id="lang-select">
           <button type="button" data-lang="JA" class="active">🇯🇵 JA</button>
-          <button type="button" data-lang="EN" class="">🇬🇧 EN</button>
-          <button type="button" data-lang="EN-US" class="">🇺🇸 EN-US</button>
-          <button type="button" data-lang="KO" class="">🇰🇷 KO</button>
+          <button type="button" data-lang="EN">🇬🇧 EN</button>
+          <button type="button" data-lang="EN-US">🇺🇸 EN-US</button>
+          <button type="button" data-lang="KO">🇰🇷 KO</button>
           <button type="button" data-lang="ZH-CN">🇨🇳 ZH-CN</button>
           <button type="button" data-lang="ZH-TW">🇹🇼 ZH-TW</button>
-          <button type="button" data-lang="ZH-HK" class="">🇭🇰 ZH-HK</button>
-          <button type="button" data-lang="RU" class="">🇷🇺 RU</button>
+          <button type="button" data-lang="ZH-HK">🇭🇰 ZH-HK</button>
+          <button type="button" data-lang="RU">🇷🇺 RU</button>
           <button type="button" data-lang="PT">🇵🇹 PT</button>
-          <button type="button" data-lang="ES" class="">🇪🇸 ES</button>
+          <button type="button" data-lang="ES">🇪🇸 ES</button>
           <button type="button" data-lang="FR">🇫🇷 FR</button>
           <button type="button" data-lang="IT">🇮🇹 IT</button>
           <button type="button" data-lang="DE">🇩🇪 DE</button>
-          <button type="button" data-lang="PL" class="">🇵🇱 PL</button>
+          <button type="button" data-lang="PL">🇵🇱 PL</button>
           <button type="button" data-lang="TR">🇹🇷 TR</button>
           <button type="button" data-lang="VI">🇻🇳 VI</button>
           <button type="button" data-lang="FIL">🇵🇭 FIL</button>
@@ -1173,6 +1173,66 @@
     document.querySelectorAll('#lang-select button').forEach(function(btn){
       btn.addEventListener('click', function(){ applyLang(btn.dataset.lang); });
     });
+  })();
+  </script>
+
+  <script>
+  (function(){
+    // 部屋の中のボタン・ラベルを訳す辞書 (日本語 -> 各言語)
+    var ROOM = {
+      'EN': {'並べる':'Arrange','なでる':'Pet','ごはん':'Feed','キャラまとめ':'Characters','写真モード':'Photo Mode','消音':'Mute','しまう':'Hide','キャラ':'Character','部屋':'Room','家具':'Furniture','動き':'Motion','お世話・保存':'Care / Save','パーツレイヤー（重ね合わせ）':'Part Layers','お名前':'Name','左足':'Left Foot','右足':'Right Foot','胴体':'Body','左腕':'Left Arm','右腕':'Right Arm','顔':'Face','髪の毛(1)':'Hair (1)','髪の毛(2)':'Hair (2)','曲':'Music'},
+      'EN-US': {'並べる':'Arrange','なでる':'Pet','ごはん':'Feed','キャラまとめ':'Characters','写真モード':'Photo Mode','消音':'Mute','しまう':'Hide','キャラ':'Character','部屋':'Room','家具':'Furniture','動き':'Motion','お世話・保存':'Care / Save','パーツレイヤー（重ね合わせ）':'Part Layers','お名前':'Name','左足':'Left Foot','右足':'Right Foot','胴体':'Body','左腕':'Left Arm','右腕':'Right Arm','顔':'Face','髪の毛(1)':'Hair (1)','髪の毛(2)':'Hair (2)','曲':'Music'},
+      'KO': {'並べる':'정리','なでる':'쓰다듬기','ごはん':'밥','キャラまとめ':'캐릭터','写真モード':'사진 모드','消音':'음소거','しまう':'숨기기','キャラ':'캐릭터','部屋':'방','家具':'가구','動き':'움직임','お世話・保存':'돌봄·저장','パーツレイヤー（重ね合わせ）':'파츠 레이어','お名前':'이름','左足':'왼발','右足':'오른발','胴体':'몸통','左腕':'왼팔','右腕':'오른팔','顔':'얼굴','髪の毛(1)':'머리카락(1)','髪の毛(2)':'머리카락(2)','曲':'곡'},
+      'ZH-CN': {'並べる':'整理','なでる':'抚摸','ごはん':'喂食','キャラまとめ':'角色','写真モード':'拍照模式','消音':'静音','しまう':'收起','キャラ':'角色','部屋':'房间','家具':'家具','動き':'动作','お世話・保存':'照顾·保存','パーツレイヤー（重ね合わせ）':'部件图层','お名前':'名字','左足':'左脚','右足':'右脚','胴体':'身体','左腕':'左臂','右腕':'右臂','顔':'脸','髪の毛(1)':'头发(1)','髪の毛(2)':'头发(2)','曲':'歌曲'},
+      'ZH-TW': {'並べる':'整理','なでる':'撫摸','ごはん':'餵食','キャラまとめ':'角色','写真モード':'拍照模式','消音':'靜音','しまう':'收起','キャラ':'角色','部屋':'房間','家具':'家具','動き':'動作','お世話・保存':'照顧·儲存','パーツレイヤー（重ね合わせ）':'部件圖層','お名前':'名字','左足':'左腳','右足':'右腳','胴体':'身體','左腕':'左臂','右腕':'右臂','顔':'臉','髪の毛(1)':'頭髮(1)','髪の毛(2)':'頭髮(2)','曲':'歌曲'},
+      'ZH-HK': {'並べる':'整理','なでる':'摸','ごはん':'餵食','キャラまとめ':'角色','写真モード':'影相模式','消音':'靜音','しまう':'收起','キャラ':'角色','部屋':'房','家具':'家具','動き':'動作','お世話・保存':'照顧·儲存','パーツレイヤー（重ね合わせ）':'部件圖層','お名前':'名','左足':'左腳','右足':'右腳','胴体':'身體','左腕':'左手','右腕':'右手','顔':'面','髪の毛(1)':'頭髮(1)','髪の毛(2)':'頭髮(2)','曲':'歌'},
+      'RU': {'並べる':'Расставить','なでる':'Гладить','ごはん':'Кормить','キャラまとめ':'Персонажи','写真モード':'Фото','消音':'Без звука','しまう':'Скрыть','キャラ':'Персонаж','部屋':'Комната','家具':'Мебель','動き':'Движения','お世話・保存':'Уход / Сохранить','パーツレイヤー（重ね合わせ）':'Слои деталей','お名前':'Имя','左足':'Левая нога','右足':'Правая нога','胴体':'Тело','左腕':'Левая рука','右腕':'Правая рука','顔':'Лицо','髪の毛(1)':'Волосы (1)','髪の毛(2)':'Волосы (2)','曲':'Музыка'},
+      'PT': {'並べる':'Organizar','なでる':'Carinho','ごはん':'Alimentar','キャラまとめ':'Personagens','写真モード':'Modo Foto','消音':'Silenciar','しまう':'Ocultar','キャラ':'Personagem','部屋':'Quarto','家具':'Móveis','動き':'Movimento','お世話・保存':'Cuidado / Salvar','パーツレイヤー（重ね合わせ）':'Camadas','お名前':'Nome','左足':'Pé esquerdo','右足':'Pé direito','胴体':'Corpo','左腕':'Braço esquerdo','右腕':'Braço direito','顔':'Rosto','髪の毛(1)':'Cabelo (1)','髪の毛(2)':'Cabelo (2)','曲':'Música'},
+      'ES': {'並べる':'Ordenar','なでる':'Acariciar','ごはん':'Comida','キャラまとめ':'Personajes','写真モード':'Modo Foto','消音':'Silencio','しまう':'Ocultar','キャラ':'Personaje','部屋':'Habitación','家具':'Muebles','動き':'Movimiento','お世話・保存':'Cuidado / Guardar','パーツレイヤー（重ね合わせ）':'Capas','お名前':'Nombre','左足':'Pie izquierdo','右足':'Pie derecho','胴体':'Cuerpo','左腕':'Brazo izquierdo','右腕':'Brazo derecho','顔':'Cara','髪の毛(1)':'Pelo (1)','髪の毛(2)':'Pelo (2)','曲':'Música'},
+      'FR': {'並べる':'Ranger','なでる':'Caresser','ごはん':'Nourrir','キャラまとめ':'Personnages','写真モード':'Mode Photo','消音':'Muet','しまう':'Masquer','キャラ':'Personnage','部屋':'Chambre','家具':'Meubles','動き':'Mouvement','お世話・保存':'Soin / Sauvegarder','パーツレイヤー（重ね合わせ）':'Calques','お名前':'Nom','左足':'Pied gauche','右足':'Pied droit','胴体':'Corps','左腕':'Bras gauche','右腕':'Bras droit','顔':'Visage','髪の毛(1)':'Cheveux (1)','髪の毛(2)':'Cheveux (2)','曲':'Musique'},
+      'IT': {'並べる':'Ordina','なでる':'Accarezza','ごはん':'Cibo','キャラまとめ':'Personaggi','写真モード':'Modalità Foto','消音':'Muto','しまう':'Nascondi','キャラ':'Personaggio','部屋':'Stanza','家具':'Mobili','動き':'Movimento','お世話・保存':'Cura / Salva','パーツレイヤー（重ね合わせ）':'Livelli','お名前':'Nome','左足':'Piede sinistro','右足':'Piede destro','胴体':'Corpo','左腕':'Braccio sinistro','右腕':'Braccio destro','顔':'Viso','髪の毛(1)':'Capelli (1)','髪の毛(2)':'Capelli (2)','曲':'Musica'},
+      'DE': {'並べる':'Anordnen','なでる':'Streicheln','ごはん':'Füttern','キャラまとめ':'Charaktere','写真モード':'Foto-Modus','消音':'Stumm','しまう':'Ausblenden','キャラ':'Charakter','部屋':'Zimmer','家具':'Möbel','動き':'Bewegung','お世話・保存':'Pflege / Speichern','パーツレイヤー（重ね合わせ）':'Ebenen','お名前':'Name','左足':'Linker Fuß','右足':'Rechter Fuß','胴体':'Körper','左腕':'Linker Arm','右腕':'Rechter Arm','顔':'Gesicht','髪の毛(1)':'Haare (1)','髪の毛(2)':'Haare (2)','曲':'Musik'},
+      'PL': {'並べる':'Ułóż','なでる':'Głaskaj','ごはん':'Karm','キャラまとめ':'Postacie','写真モード':'Tryb zdjęć','消音':'Wycisz','しまう':'Ukryj','キャラ':'Postać','部屋':'Pokój','家具':'Meble','動き':'Ruch','お世話・保存':'Opieka / Zapisz','パーツレイヤー（重ね合わせ）':'Warstwy','お名前':'Imię','左足':'Lewa stopa','右足':'Prawa stopa','胴体':'Tułów','左腕':'Lewa ręka','右腕':'Prawa ręka','顔':'Twarz','髪の毛(1)':'Włosy (1)','髪の毛(2)':'Włosy (2)','曲':'Muzyka'},
+      'TR': {'並べる':'Düzenle','なでる':'Sev','ごはん':'Besle','キャラまとめ':'Karakterler','写真モード':'Fotoğraf Modu','消音':'Sessize Al','しまう':'Gizle','キャラ':'Karakter','部屋':'Oda','家具':'Mobilya','動き':'Hareket','お世話・保存':'Bakım / Kaydet','パーツレイヤー（重ね合わせ）':'Katmanlar','お名前':'İsim','左足':'Sol Ayak','右足':'Sağ Ayak','胴体':'Gövde','左腕':'Sol Kol','右腕':'Sağ Kol','顔':'Yüz','髪の毛(1)':'Saç (1)','髪の毛(2)':'Saç (2)','曲':'Müzik'},
+      'VI': {'並べる':'Sắp xếp','なでる':'Vuốt ve','ごはん':'Cho ăn','キャラまとめ':'Nhân vật','写真モード':'Chế độ ảnh','消音':'Tắt tiếng','しまう':'Ẩn','キャラ':'Nhân vật','部屋':'Phòng','家具':'Nội thất','動き':'Chuyển động','お世話・保存':'Chăm sóc / Lưu','パーツレイヤー（重ね合わせ）':'Lớp','お名前':'Tên','左足':'Chân trái','右足':'Chân phải','胴体':'Thân','左腕':'Tay trái','右腕':'Tay phải','顔':'Mặt','髪の毛(1)':'Tóc (1)','髪の毛(2)':'Tóc (2)','曲':'Nhạc'},
+      'FIL': {'並べる':'Ayusin','なでる':'Lambing','ごはん':'Pakain','キャラまとめ':'Characters','写真モード':'Photo Mode','消音':'Mute','しまう':'Itago','キャラ':'Character','部屋':'Kwarto','家具':'Furniture','動き':'Galaw','お世話・保存':'Alaga / Save','パーツレイヤー（重ね合わせ）':'Layers','お名前':'Pangalan','左足':'Kaliwang Paa','右足':'Kanang Paa','胴体':'Katawan','左腕':'Kaliwang Braso','右腕':'Kanang Braso','顔':'Mukha','髪の毛(1)':'Buhok (1)','髪の毛(2)':'Buhok (2)','曲':'Kanta'},
+      'TH': {'並べる':'จัด','なでる':'ลูบ','ごはん':'ให้อาหาร','キャラまとめ':'ตัวละคร','写真モード':'โหมดถ่ายรูป','消音':'ปิดเสียง','しまう':'ซ่อน','キャラ':'ตัวละคร','部屋':'ห้อง','家具':'เฟอร์นิเจอร์','動き':'การเคลื่อนไหว','お世話・保存':'ดูแล / บันทึก','パーツレイヤー（重ね合わせ）':'เลเยอร์','お名前':'ชื่อ','左足':'เท้าซ้าย','右足':'เท้าขวา','胴体':'ลำตัว','左腕':'แขนซ้าย','右腕':'แขนขวา','顔':'หน้า','髪の毛(1)':'ผม (1)','髪の毛(2)':'ผม (2)','曲':'เพลง'}
+    };
+    var JA_TO_KEY = {};
+    // 日本語をキーにして、英語の訳から逆引きできるようにする
+    function translateRoom(){
+      var lang='JA'; try{ lang=localStorage.getItem('utauno-lang')||'JA'; }catch(e){}
+      if(lang==='JA') return;
+      var dict = ROOM[lang]; if(!dict) return;
+      // ボタンやラベルを全部見て、日本語だったら訳す。元の日本語を覚えておく
+      document.querySelectorAll('button, div, span, p, label, h1, h2, h3').forEach(function(el){
+        // 子要素があるものは飛ばす (ボタンの中のアイコンとか)
+        if(el.children.length>0) return;
+        var txt = (el.textContent||'').trim();
+        if(!txt) return;
+        // すでに訳してあるものは、元の日本語が分からないので、data-origに保存する
+        var orig = el.getAttribute('data-orig') || txt;
+        if(!el.getAttribute('data-orig')) el.setAttribute('data-orig', orig);
+        // orig が辞書にあるなら訳す。なければ、他の言語からの逆引きも試す
+        if(dict[orig]) el.textContent = dict[orig];
+      });
+    }
+    // 部屋のUIが出てくるたびに訳す
+    var obs = new MutationObserver(function(){ translateRoom(); });
+    obs.observe(document.body, {childList:true, subtree:true, characterData:true});
+    // 言語ボタンが押されたら、すぐ訳し直す (data-orig を使って再訳)
+    document.addEventListener('click', function(e){
+      var b = e.target && e.target.closest ? e.target.closest('#lang-select button') : null;
+      if(b){
+        setTimeout(function(){
+          // 一回 data-orig に戻してから訳し直す
+          document.querySelectorAll('[data-orig]').forEach(function(el){ el.textContent = el.getAttribute('data-orig'); });
+          translateRoom();
+        }, 50);
+      }
+    });
+    // 最初も訳す
+    setTimeout(translateRoom, 500);
   })();
   </script>
   <script src="https://cdn.jsdelivr.net/npm/phaser@4.2.1/dist/phaser.min.js" crossorigin="anonymous"></script>
