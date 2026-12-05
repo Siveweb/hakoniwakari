@@ -69,6 +69,41 @@ export class RoomScene extends Phaser.Scene {
   private selectionGraphics!: Phaser.GameObjects.Graphics;
   private photoFrameGraphics!: Phaser.GameObjects.Graphics;
   private speechBubbleContainer?: Phaser.GameObjects.Container;
+  private static readonly MAX_LEVEL = 10;
+  private lastLevel = 1;
+  private decayApplied = false;
+  private needForNextLevel(level: number): number { return 50 + (level - 1) * 30; }
+  private totalNeededForLevel(level: number): number { let total = 0; for (let i = 1; i < level; i++) total += this.needForNextLevel(i); return total; }
+  public getLevel(): number { const s: any = this.settings as any; if (typeof s.level === 'number' && s.level >= 1) return Math.min(10, s.level); let lv = 1; while (lv < 10 && (this.settings.affection || 0) >= this.totalNeededForLevel(lv + 1)) lv++; return lv; }
+  public getLevelProgress(): { level: number; inLevel: number; need: number } { const lv = this.getLevel(); if (lv >= 10) return { level: lv, inLevel: 0, need: 0 }; const base = this.totalNeededForLevel(lv); const need = this.needForNextLevel(lv); const aff = Math.max(0, this.settings.affection || 0); return { level: lv, inLevel: Math.max(0, Math.min(need, aff - base)), need }; }
+  private todayKey(): string { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
+  private daysSince(dateKey: string): number { if (!dateKey) return 0; const [y, m, d] = dateKey.split('-').map(Number); if (!y || !m || !d) return 0; const then = new Date(y, m - 1, d).getTime(); const now = new Date(); const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(); return Math.max(0, Math.floor((today - then) / 86400000)); }
+  public applyDecayIfNeeded(): void {
+    if (this.decayApplied) return; this.decayApplied = true;
+    const s: any = this.settings as any;
+    if (!s.lastVisitDate) { s.lastVisitDate = this.todayKey(); return; }
+    const days = this.daysSince(s.lastVisitDate);
+    if (days <= 2) { s.lastVisitDate = this.todayKey(); return; }
+    const decay = (days - 2) * 10;
+    const before = this.settings.affection || 0;
+    this.settings.affection = Math.max(0, before - decay);
+    let lv = this.getLevel();
+    while (lv > 1 && this.settings.affection < this.totalNeededForLevel(lv)) { lv--; s.level = lv; }
+    s.level = lv; this.lastLevel = lv; s.lastVisitDate = this.todayKey();
+    if (decay > 0 && before > 0) { const anchor = this.getCharacterAnchorItem(); const x = anchor ? anchor.x : 0.5; const y = anchor ? anchor.y : 0.6; this.showSpeechBubble('寂しかったよ〜！', x, y - 0.16); }
+  }
+  private checkLevelUp(): void {
+    const s: any = this.settings as any; const lv = this.getLevel(); this.lastLevel = lv;
+    if (lv >= 10) return; const nextNeed = this.totalNeededForLevel(lv + 1);
+    if ((this.settings.affection || 0) < nextNeed) return;
+    if (s.lastLevelUpDate === this.todayKey()) return;
+    const newLv = lv + 1; s.level = newLv; s.lastLevelUpDate = this.todayKey(); this.lastLevel = newLv;
+    const anchor = this.getCharacterAnchorItem(); const x = anchor ? anchor.x : 0.5; const y = anchor ? anchor.y : 0.6;
+    this.spawnFloatingEmojis(x, y - 0.05, ['🎉', '✨', '💖', '⭐', '♪'], 5);
+    this.showSpeechBubble(newLv >= 10 ? `レベルMAX！ Lv.10 になったよ♪` : `レベルアップ！ Lv.${newLv} になったよ♪`, x, y - 0.16);
+    this.audio.playSfx('place'); this.emitStateChange();
+  }
+  public syncLevel(): void { this.lastLevel = this.getLevel(); }
   private speechBubbleTimer = 0;
 
   // Dragging & rub/tap state
@@ -140,10 +175,6 @@ export class RoomScene extends Phaser.Scene {
     this.selectionGraphics = this.add.graphics().setDepth(8000);
     this.photoFrameGraphics = this.add.graphics().setDepth(9000);
 
-    // GBSP感対策: 全テクスチャを LINEAR (なめらか) にする。NEARESTだとドットが立つ
-    for (const key of this.textures.getTextureKeys()) {
-      try { this.textures.get(key).setFilter(Phaser.Textures.FilterMode.LINEAR); } catch {}
-    }
     // Load starter room immediately (synchronously for built-in textures!)
     const starter = createDefaultRoomData();
     void this.loadRoomData(starter, true);
@@ -151,6 +182,7 @@ export class RoomScene extends Phaser.Scene {
     this.bindPointerEvents();
 
     this.resizeHandler = () => {
+    this.applyDecayIfNeeded();
       this.layoutRoomBackdrop();
       this.refreshAllTransforms();
       this.redrawPhotoFrame();
@@ -383,6 +415,7 @@ export class RoomScene extends Phaser.Scene {
   }
 
   public getRoomData(): Pg2vSaveData {
+    (this.settings as any).lastVisitDate = this.todayKey();
     return {
       format: 'pg2v',
       version: 1,
@@ -399,6 +432,7 @@ export class RoomScene extends Phaser.Scene {
   }
 
   public getSettings(): RoomSettings {
+    this.syncLevel();
     return { ...this.settings };
   }
 
@@ -1820,9 +1854,26 @@ export class RoomScene extends Phaser.Scene {
 
       const topItem = this.pickTopItemFromOver(currentlyOver);
       if (!topItem) {
+        // 壁タップ: エフェクトだけ。キャラは来ない、選択も変わらない
+        const { wallH } = this.getRoomMetrics();
+        const tapNorm0 = this.screenToNorm(pointer.x, pointer.y);
+        if (pointer.y < wallH) {
+          this.spawnTapRipple(tapNorm0.x, tapNorm0.y);
+          return;
+        }
+        if (this.mode === 'feed') {
+          let nearest: any = null; let best = 0.18;
+          for (const it of this.items) { if (!it.care.isFood) continue; const d = Math.hypot(it.x - tapNorm0.x, it.y - tapNorm0.y); if (d < best) { best = d; nearest = it; } }
+          if (nearest) {
+            this.draggingItemId = nearest.id;
+            this.dragInitialPositions.clear();
+            this.dragInitialPositions.set(nearest.id, { x: nearest.x, y: nearest.y });
+            return;
+          }
+        }
         // 空タップ: その場で ripple を出し、pointerup で「タップ判定」ならキャラが歩いてくる
-        this.pendingEmptyTap = { x: pointer.x / w, y: pointer.y / h };
-        this.spawnTapRipple(pointer.x / w, pointer.y / h);
+        this.pendingEmptyTap = { x: tapNorm0.x, y: tapNorm0.y };
+        this.spawnTapRipple(tapNorm0.x, tapNorm0.y);
         if (this.mode === 'move') {
           this.selectItem(null);
         }
@@ -1830,7 +1881,7 @@ export class RoomScene extends Phaser.Scene {
       }
 
       if (this.mode === 'pet') {
-        this.triggerPetReaction(topItem, pointer.x / w, pointer.y / h, false);
+        this.triggerPetReaction(topItem, this.screenToNorm(pointer.x, pointer.y).x, this.screenToNorm(pointer.x, pointer.y).y, false);
         return;
       }
 
@@ -1869,7 +1920,7 @@ export class RoomScene extends Phaser.Scene {
       if (this.isPointerDown && this.mode === 'pet') {
         if (hitItem && Math.hypot(pointer.x - this.lastRubPointerPos.x, pointer.y - this.lastRubPointerPos.y) >= 2) {
           this.lastRubPointerPos.set(pointer.x, pointer.y);
-          this.triggerPetReaction(hitItem, pointer.x / w, pointer.y / h, true);
+          this.triggerPetReaction(hitItem, this.screenToNorm(pointer.x, pointer.y).x, this.screenToNorm(pointer.x, pointer.y).y, true);
         }
         return;
       }
@@ -1885,7 +1936,7 @@ export class RoomScene extends Phaser.Scene {
           Math.hypot(pointer.x - this.lastRubPointerPos.x, pointer.y - this.lastRubPointerPos.y) >= 3
         ) {
           this.lastRubPointerPos.set(pointer.x, pointer.y);
-          this.triggerPetReaction(hitItem, pointer.x / w, pointer.y / h, true);
+          this.triggerPetReaction(hitItem, this.screenToNorm(pointer.x, pointer.y).x, this.screenToNorm(pointer.x, pointer.y).y, true);
         }
         return;
       }
@@ -1934,7 +1985,7 @@ export class RoomScene extends Phaser.Scene {
           }
           if (now <= this.hoverRubActiveUntil && Math.hypot(pointer.x - this.lastRubPointerPos.x, pointer.y - this.lastRubPointerPos.y) >= 3) {
             this.lastRubPointerPos.set(pointer.x, pointer.y);
-            this.triggerPetReaction(hitItem, pointer.x / w, pointer.y / h, true);
+            this.triggerPetReaction(hitItem, this.screenToNorm(pointer.x, pointer.y).x, this.screenToNorm(pointer.x, pointer.y).y, true);
           }
         } else {
           this.hoverRubItemId = null;
@@ -1951,8 +2002,9 @@ export class RoomScene extends Phaser.Scene {
       }
       this.dragMoved = true;
 
-      const dxNorm = (pointer.x - this.dragStartPointer.x) / w;
-      const dyNorm = (pointer.y - this.dragStartPointer.y) / h;
+      const { stageW, stageH } = this.getRoomMetrics();
+      const dxNorm = (pointer.x - this.dragStartPointer.x) / stageW;
+      const dyNorm = (pointer.y - this.dragStartPointer.y) / stageH;
 
       if (this.draggingStickerId) {
         const init = this.dragInitialPositions.get(this.draggingStickerId);
@@ -1973,6 +2025,19 @@ export class RoomScene extends Phaser.Scene {
             it.y = Phaser.Math.Clamp(init.y + dyNorm, 0.12, 0.92);
           }
         }
+        if (this.mode === 'feed') {
+          const draggedFood = this.items.find((it) => it.id === this.draggingItemId);
+          if (draggedFood && draggedFood.care.isFood) {
+            const target = this.findNearestFeedable(draggedFood);
+            if (target) {
+              const d = Math.hypot(draggedFood.x - target.x, draggedFood.y - target.y);
+              if (d < 0.22) {
+                draggedFood.x += (target.x - draggedFood.x) * 0.45;
+                draggedFood.y += ((target.y - 0.03) - draggedFood.y) * 0.45;
+              }
+            }
+          }
+        }
         this.refreshAllTransforms();
       }
     });
@@ -1981,7 +2046,7 @@ export class RoomScene extends Phaser.Scene {
       const { w, h } = this.getRoomMetrics();
       // 空タップ確定: ドラッグしていなければキャラをタップ位置へ
       if (this.pendingEmptyTap && !this.dragMoved && !this.draggingItemId && !this.draggingStickerId) {
-        if (this.mode === 'move') {
+        if (this.mode === 'move' || this.mode === 'pet') {
           this.requestCharacterMoveTo(this.pendingEmptyTap.x, this.pendingEmptyTap.y);
         }
       }
@@ -1997,22 +2062,17 @@ export class RoomScene extends Phaser.Scene {
             } else {
               // Dropped food near feedable target
               const dist = Math.hypot(dragged.x - target.x, dragged.y - target.y);
-              if (dist < 0.16) {
+              if (dist < 0.22) {
                 this.triggerFeedReaction(target, dragged);
-                const init = this.dragInitialPositions.get(dragged.id);
-                if (init) {
-                  dragged.x = init.x;
-                  dragged.y = init.y;
-                }
               }
             }
           }
         } else if (dragged && !this.dragMoved) {
           if (this.mode === 'move' || (this.mode === 'photo' && this.photoExpressionOverride === null)) {
             if (this.isCharacterItem(dragged)) {
-              this.triggerTapReaction(dragged, pointer.x / w, pointer.y / h);
+              this.triggerTapReaction(dragged, this.screenToNorm(pointer.x, pointer.y).x, this.screenToNorm(pointer.x, pointer.y).y);
             } else if (dragged.care.pettable && this.settings.globalPetEnabled) {
-              this.triggerPetReaction(dragged, pointer.x / w, pointer.y / h, false);
+              this.triggerPetReaction(dragged, this.screenToNorm(pointer.x, pointer.y).x, this.screenToNorm(pointer.x, pointer.y).y, false);
             }
           }
         }
@@ -2077,8 +2137,10 @@ export class RoomScene extends Phaser.Scene {
   private requestCharacterMoveTo(normX: number, normY: number): void {
     const anchor = this.getCharacterAnchorItem() ?? this.getFaceLayerItem();
     if (!anchor) return;
+    const wallNormY = this.screenToNorm(0, this.getRoomMetrics().wallH).y;
+    const floorTop = Math.max(0.18, wallNormY + 0.02);
     const targetX = Phaser.Math.Clamp(normX, 0.12, 0.88);
-    const targetY = Phaser.Math.Clamp(normY, 0.18, 0.88);
+    const targetY = Phaser.Math.Clamp(normY, floorTop, 0.88);
     // すでにほぼその場所なら歩かせずに反応だけ
     if (Math.hypot(anchor.x - targetX, anchor.y - targetY) < 0.03) {
       this.triggerTapReaction(anchor, targetX, targetY);
@@ -2102,6 +2164,7 @@ export class RoomScene extends Phaser.Scene {
     this.audio.playSfx(canAffection ? 'pet' : 'swap');
     if (canAffection) {
       this.settings.affection += 1;
+      this.checkLevelUp();
     }
 
     this.spawnFloatingEmojis(normX, normY - 0.04, ['✨', '💕', '♪', '😊'], 3);
@@ -2142,6 +2205,7 @@ export class RoomScene extends Phaser.Scene {
       this.lastPetSfxAt = now;
       this.audio.playSfx('pet');
       this.settings.affection += 1;
+      this.checkLevelUp();
       this.emitStateChange();
     }
 
@@ -2182,9 +2246,26 @@ export class RoomScene extends Phaser.Scene {
       this.showSpeechBubble('「ごはん」反応はオフ中だよ', target.x, target.y - 0.14);
       return;
     }
+    if (food) {
+      const saved = this.dragInitialPositions.get(food.id);
+      const origX = saved ? saved.x : food.x;
+      const origY = saved ? saved.y : food.y;
+      const foodId = food.id;
+      food.x = target.x;
+      food.y = target.y - 0.03;
+      this.refreshAllTransforms();
+      this.time.delayedCall(1000, () => {
+        const f = this.items.find((it) => it.id === foodId);
+        if (!f) return;
+        if (this.draggingItemId === foodId) return;
+        f.x = origX; f.y = origY;
+        this.refreshAllTransforms();
+      });
+    }
 
     this.audio.playSfx('feed');
     this.settings.affection += 2;
+    this.checkLevelUp();
     this.emitStateChange();
 
     const emojis = food?.textureKey === 'food_pudding'
@@ -2583,7 +2664,11 @@ export class RoomScene extends Phaser.Scene {
       sprite.setScale(finalScale);
       sprite.setAngle(finalAngle);
       sprite.setFlipX(finalFlipX);
-      sprite.setDepth(data.depth);
+      if (this.mode === 'feed' && this.draggingItemId === data.id && data.care.isFood) {
+        sprite.setDepth(5000);
+      } else {
+        sprite.setDepth(data.depth);
+      }
     }
 
     const curExpr = this.getCurrentExpression();
