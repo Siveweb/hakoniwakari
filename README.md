@@ -1,1 +1,1 @@
-Google LabのAIとMetaAIを使った100%AI製ゲームです。
+Google LabのAIを使った100%AI製ゲームです。
