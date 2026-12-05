@@ -139454,12 +139454,13 @@
     bgm;
     muted = false;
     started = false;
+    bgmPausedByCustom = false;
     constructor(scene) {
       this.scene = scene;
     }
     unlockAndStartBgm() {
       if (this.started) {
-        if (this.bgm && !this.bgm.isPlaying && !this.muted) {
+        if (this.bgm && !this.bgm.isPlaying && !this.muted && !this.bgmPausedByCustom) {
           this.bgm.play({ loop: true, volume: 0.34 });
         }
         return;
@@ -139475,11 +139476,36 @@
       } catch {
       }
     }
+    // 好きな曲がBGMになる時だけ、元のBGMを止める。なでる音・ごはんの音はそのまま鳴るよ
+    pauseBgm() {
+      this.bgmPausedByCustom = true;
+      try {
+        if (this.bgm && this.bgm.isPlaying) {
+          this.bgm.pause();
+        }
+      } catch {
+      }
+    }
+    resumeBgm() {
+      this.bgmPausedByCustom = false;
+      try {
+        if (!this.started || this.muted || !this.bgm) return;
+        if (!this.bgm.isPlaying) {
+          const anyBgm = this.bgm;
+          if (typeof anyBgm.resume === "function") {
+            anyBgm.resume();
+          } else {
+            this.bgm.play({ loop: true, volume: 0.34 });
+          }
+        }
+      } catch {
+      }
+    }
     setMuted(muted) {
       this.muted = muted;
       try {
         this.scene.sound.mute = muted;
-        if (!muted && this.started && this.bgm && !this.bgm.isPlaying) {
+        if (!muted && this.started && this.bgm && !this.bgm.isPlaying && !this.bgmPausedByCustom) {
           this.bgm.play({ loop: true, volume: 0.34 });
         }
       } catch {
