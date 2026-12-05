@@ -4,6 +4,7 @@ import { loadSavedState, registerAutoSave, saveState } from './platform';
 import { RoomScene } from './scenes/RoomScene';
 import type { Pg2vSaveData } from './types';
 import { AppUI } from './ui/AppUI';
+import { initCustomMusic } from './customMusic';
 
 function enableTileSpriteHardwareRepeat(game: Phaser.Game): void {
   const nodes = (game.renderer as unknown as { renderNodes?: { getNode?: (k: string) => any } })?.renderNodes;
@@ -136,6 +137,21 @@ async function boot(): Promise<void> {
 
   roomScene.onReady(async () => {
     appUI = new AppUI(roomScene);
+
+    // 好きな曲が元のBGMと入れ替わる: 再生中は元のBGMを止めて、止めたら戻す
+    initCustomMusic({
+      onCustomPlay: () => {
+        const a = roomScene.audio as unknown as { pauseBgm?: () => void; setMuted?: (m: boolean) => void };
+        if (a.pauseBgm) a.pauseBgm();
+        else a.setMuted?.(true);
+      },
+      onCustomStop: () => {
+        const a = roomScene.audio as unknown as { resumeBgm?: () => void; setMuted?: (m: boolean) => void };
+        const muted = roomScene.getSettings().muted;
+        if (a.resumeBgm) { if (!muted) a.resumeBgm(); }
+        else if (!muted) a.setMuted?.(false);
+      },
+    });
 
     const saved = await loadSavedState<Pg2vSaveData | null>(null);
     if (saved && Array.isArray(saved.items) && saved.items.length > 0) {
