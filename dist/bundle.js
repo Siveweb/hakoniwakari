@@ -141113,13 +141113,26 @@
               it.y = import_phaser.default.Math.Clamp(init.y + dyNorm, 0.12, 0.92);
             }
           }
+          if (this.mode === "feed") {
+            const draggedFood = this.items.find((it) => it.id === this.draggingItemId);
+            if (draggedFood && draggedFood.care.isFood) {
+              const target = this.findNearestFeedable(draggedFood);
+              if (target) {
+                const d = Math.hypot(draggedFood.x - target.x, draggedFood.y - target.y);
+                if (d < 0.22) {
+                  draggedFood.x += (target.x - draggedFood.x) * 0.45;
+                  draggedFood.y += (target.y - 0.03 - draggedFood.y) * 0.45;
+                }
+              }
+            }
+          }
           this.refreshAllTransforms();
         }
       });
       this.input.on("pointerup", (pointer) => {
         const { w, h } = this.getRoomMetrics();
         if (this.pendingEmptyTap && !this.dragMoved && !this.draggingItemId && !this.draggingStickerId) {
-          if (this.mode === "move") {
+          if (this.mode === "move" || this.mode === "pet") {
             this.requestCharacterMoveTo(this.pendingEmptyTap.x, this.pendingEmptyTap.y);
           }
         }
@@ -141133,13 +141146,8 @@
                 this.triggerFeedReaction(target, dragged);
               } else {
                 const dist = Math.hypot(dragged.x - target.x, dragged.y - target.y);
-                if (dist < 0.16) {
+                if (dist < 0.22) {
                   this.triggerFeedReaction(target, dragged);
-                  const init = this.dragInitialPositions.get(dragged.id);
-                  if (init) {
-                    dragged.x = init.x;
-                    dragged.y = init.y;
-                  }
                 }
               }
             }
@@ -141284,6 +141292,23 @@
       }
     }
     triggerFeedReaction(target, food) {
+      if (food) {
+        const initPos = { x: food.x, y: food.y };
+        food.x = target.x;
+        food.y = target.y - 0.03;
+        this.refreshAllTransforms();
+        this.time.delayedCall(1e3, () => {
+          if (this.dragInitialPositions.get(food.id)) {
+            const init = this.dragInitialPositions.get(food.id);
+            food.x = init.x;
+            food.y = init.y;
+          } else {
+            food.x = initPos.x;
+            food.y = initPos.y;
+          }
+          this.refreshAllTransforms();
+        });
+      }
       if (!this.settings.globalFeedEnabled || !target.care.feedable) {
         this.showSpeechBubble("\u300C\u3054\u306F\u3093\u300D\u53CD\u5FDC\u306F\u30AA\u30D5\u4E2D\u3060\u3088", target.x, target.y - 0.14);
         return;
@@ -141601,7 +141626,11 @@
         sprite.setScale(finalScale);
         sprite.setAngle(finalAngle);
         sprite.setFlipX(finalFlipX);
-        sprite.setDepth(data.depth);
+        if (this.mode === "feed" && this.draggingItemId === data.id && data.care.isFood) {
+          sprite.setDepth(5e3);
+        } else {
+          sprite.setDepth(data.depth);
+        }
       }
       const curExpr = this.getCurrentExpression();
       if (curExpr !== this.lastDisplayedExpression) {
