@@ -2020,7 +2020,7 @@ export class RoomScene extends Phaser.Scene {
               const dist = Math.hypot(dragged.x - target.x, dragged.y - target.y);
               if (dist < 0.22) {
                 this.triggerFeedReaction(target, dragged);
-                // ここでは戻さない: triggerFeedReaction側が1秒間重ねて見せてから、元の位置に戻す
+                // ここでは戻さない: triggerFeedReaction側が1秒間重ねて見せてから、持つ前の位置に戻す
               }
             }
           }
@@ -2200,22 +2200,22 @@ export class RoomScene extends Phaser.Scene {
       return;
     }
     // 食べさせる間だけ、ご飯をキャラPNGの上に重ねる
-    // 元の位置を先に覚えておく (ドラッグ開始位置が元の位置)
+    // 持つ前の位置をここで必ず覚えておく
     if (food) {
       const saved = this.dragInitialPositions.get(food.id);
+      // ドラッグ開始位置 = 持つ前の位置。なければ今の位置
       const origX = saved ? saved.x : food.x;
       const origY = saved ? saved.y : food.y;
       const foodId = food.id;
       food.x = target.x;
       food.y = target.y - 0.03;
       this.refreshAllTransforms();
-      // 食べ終わったら、フェードなしでパッと元の位置に戻す
+      // 食べ終わったら、フェードなしで持つ前と同じ位置に戻す
       // レイヤー順は data.depth を触ってないので、自動で元の順番に戻る
       this.time.delayedCall(1000, () => {
         const f = this.items.find((it) => it.id === foodId);
         if (!f) return;
-        // その間にまた持たれてたら戻さない
-        if (this.draggingItemId === foodId) return;
+        if (this.draggingItemId === foodId) return; // その間にまた持たれてたら戻さない
         f.x = origX;
         f.y = origY;
         this.refreshAllTransforms();
@@ -2622,7 +2622,7 @@ export class RoomScene extends Phaser.Scene {
       sprite.setScale(finalScale);
       sprite.setAngle(finalAngle);
       sprite.setFlipX(finalFlipX);
-      // ご飯モード: 持ってる間だけ最前面。持ってない時は元のレイヤー順のまま
+      // 持ってる間だけ最前面。持ってない時は元のレイヤー順のまま
       if (this.mode === 'feed' && this.draggingItemId === data.id && data.care.isFood) {
         sprite.setDepth(5000);
       } else {
