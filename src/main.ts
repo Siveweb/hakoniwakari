@@ -59,18 +59,20 @@ async function boot(): Promise<void> {
     height,
     backgroundColor: '#f5e6dc',
     // iPhoneは devicePixelRatio が 2〜3 あるので、その分細かく描く
-    resolution: Math.min(window.devicePixelRatio || 1, 3),
+    resolution: Math.min(window.devicePixelRatio || 1, 2),
     pixelArt: false,
     scale: {
       mode: Phaser.Scale.RESIZE,
       autoCenter: Phaser.Scale.CENTER_BOTH,
     },
+    fps: { target: 30, smoothStep: true },
     render: {
-      mipmapFilter: 'LINEAR_MIPMAP_LINEAR',
+      mipmapFilter: 'LINEAR',
       antialias: true,
       roundPixels: false,
-      preserveDrawingBuffer: true,
-      powerPreference: 'high-performance',
+      preserveDrawingBuffer: false,
+      powerPreference: 'low-power',
+      batchSize: 1024,
     },
     callbacks: {
       postBoot: (bootedGame) => {
