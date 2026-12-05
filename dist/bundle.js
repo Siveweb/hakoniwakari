@@ -143594,18 +143594,21 @@
       height,
       backgroundColor: "#f5e6dc",
       // iPhoneは devicePixelRatio が 2〜3 あるので、その分細かく描く
-      resolution: Math.min(window.devicePixelRatio || 1, 3),
+      resolution: Math.min(window.devicePixelRatio || 1, 2),
       pixelArt: false,
       scale: {
         mode: import_phaser2.default.Scale.RESIZE,
         autoCenter: import_phaser2.default.Scale.CENTER_BOTH
       },
+      fps: { target: 30, smoothStep: true },
       render: {
         mipmapFilter: "LINEAR_MIPMAP_LINEAR",
+        // デカいPNGを縮小する時にガビガビにならないために必要
         antialias: true,
         roundPixels: false,
-        preserveDrawingBuffer: true,
-        powerPreference: "high-performance"
+        preserveDrawingBuffer: false,
+        powerPreference: "low-power",
+        batchSize: 1024
       },
       callbacks: {
         postBoot: (bootedGame) => {
