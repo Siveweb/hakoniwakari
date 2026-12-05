@@ -2031,6 +2031,7 @@ export class RoomScene extends Phaser.Scene {
       this.draggingItemId = null;
       this.draggingStickerId = null;
       this.dragInitialPositions.clear();
+      this.refreshAllTransforms(); // 持ってた食べ物のレイヤーを元に戻す
     });
   }
 
@@ -2183,15 +2184,7 @@ export class RoomScene extends Phaser.Scene {
     this.settings.affection += 2;
     this.emitStateChange();
 
-    const foodName = `${food?.label ?? ''} ${food?.textureKey ?? ''}`.toLowerCase();
-    const isSpicy = foodName.includes('キムチ') || foodName.includes('kimchi') || foodName.includes('辛') || foodName.includes('唐辛子') || foodName.includes('カレー') || foodName.includes('麻婆') || foodName.includes('curry') || foodName.includes('spicy');
-    const isSour = foodName.includes('すっぱ') || foodName.includes('酸っぱ') || foodName.includes('レモン') || foodName.includes('梅') || foodName.includes('lemon');
-    const isSweet = foodName.includes('プリン') || foodName.includes('パンケーキ') || foodName.includes('ケーキ') || foodName.includes('甘') || foodName.includes('チョコ') || foodName.includes('アイス') || foodName.includes('クッキー') || foodName.includes('pudding') || foodName.includes('pancake') || foodName.includes('cake');
-    const emojis = isSpicy
-      ? ['🌶️', '🔥', '😋', '💖']
-      : isSour
-      ? ['🍋', '😋', '✨', '💖']
-      : food?.textureKey === 'food_pudding'
+    const emojis = food?.textureKey === 'food_pudding'
       ? ['🍮', '💖', '😋', '✨']
       : food?.textureKey === 'food_pancake'
       ? ['🥞', '💖', '😋', '🍓']
@@ -2218,13 +2211,7 @@ export class RoomScene extends Phaser.Scene {
       this.refreshAllTransforms();
     }
 
-    const lines = isSpicy
-      ? ['辛っ！でも美味しい〜🔥', 'ヒリヒリする〜！でも好き♡', '辛いのがクセになる〜！', 'もぐもぐ…辛うまっ！']
-      : isSour
-      ? ['すっぱ〜！でも美味しい♪', 'きゅーってなる〜🍋', 'もぐもぐ…すっぱうまっ！']
-      : isSweet
-      ? ['あまくてしあわせ〜♪', 'もぐもぐ…あま〜い♡', 'ほっぺが落ちそう✨', 'ごちそうさま♡']
-      : ['もぐもぐ…おいしい！', 'ごちそうさま♡', 'ほっぺが落ちそう✨', 'おかわりほしいな♪'];
+    const lines = ['もぐもぐ…おいしい！', 'あまくてしあわせ〜♪', 'ごちそうさま♡', 'ほっぺが落ちそう✨'];
     this.showSpeechBubble(lines[Math.floor(Math.random() * lines.length)], target.x, target.y - 0.18);
   }
 
@@ -2593,7 +2580,9 @@ export class RoomScene extends Phaser.Scene {
       sprite.setScale(finalScale);
       sprite.setAngle(finalAngle);
       sprite.setFlipX(finalFlipX);
-      sprite.setDepth(data.depth);
+      // 食べるモード: 持ってる間だけ食べ物をキャラより上に見せる。data.depth は変えないので、放したら元のレイヤーに戻るよ
+      const isHeldFood = this.draggingItemId === data.id && Boolean(data.care.isFood);
+      sprite.setDepth(isHeldFood ? 9000 : data.depth);
     }
 
     const curExpr = this.getCurrentExpression();
