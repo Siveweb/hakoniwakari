@@ -141292,26 +141292,26 @@
       }
     }
     triggerFeedReaction(target, food) {
+      if (!this.settings.globalFeedEnabled || !target.care.feedable) {
+        this.showSpeechBubble("\u300C\u3054\u306F\u3093\u300D\u53CD\u5FDC\u306F\u30AA\u30D5\u4E2D\u3060\u3088", target.x, target.y - 0.14);
+        return;
+      }
       if (food) {
-        const initPos = { x: food.x, y: food.y };
+        const saved = this.dragInitialPositions.get(food.id);
+        const origX = saved ? saved.x : food.x;
+        const origY = saved ? saved.y : food.y;
+        const foodId = food.id;
         food.x = target.x;
         food.y = target.y - 0.03;
         this.refreshAllTransforms();
         this.time.delayedCall(1e3, () => {
-          if (this.dragInitialPositions.get(food.id)) {
-            const init = this.dragInitialPositions.get(food.id);
-            food.x = init.x;
-            food.y = init.y;
-          } else {
-            food.x = initPos.x;
-            food.y = initPos.y;
-          }
+          const f = this.items.find((it) => it.id === foodId);
+          if (!f) return;
+          if (this.draggingItemId === foodId) return;
+          f.x = origX;
+          f.y = origY;
           this.refreshAllTransforms();
         });
-      }
-      if (!this.settings.globalFeedEnabled || !target.care.feedable) {
-        this.showSpeechBubble("\u300C\u3054\u306F\u3093\u300D\u53CD\u5FDC\u306F\u30AA\u30D5\u4E2D\u3060\u3088", target.x, target.y - 0.14);
-        return;
       }
       this.audio.playSfx("feed");
       this.settings.affection += 2;
