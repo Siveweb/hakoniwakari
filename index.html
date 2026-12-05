@@ -1,10 +1,29 @@
-<!doctype html>
-<html lang="ja">
-<head>
+<html lang="ja"><head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="pillowfort:mobile-ready">
-  <title>うたうのらいふ - 箱庭風（仮題名）</title>
+  <title>うたうのライフ</title>
   <style>
     @font-face {
       font-family: 'VarelaRound';
@@ -1038,6 +1057,11 @@
       display: none;
     }
 
+
+    /* Language selector */
+    #lang-select{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:420px;margin:2px auto}
+    #lang-select button{padding:6px 10px;border-radius:999px;border:1.5px solid #eed7c9;background:#fff;font-size:13px;font-weight:700;color:#593e34;cursor:pointer}
+    #lang-select button.active{background:#593e34;color:#fff;border-color:#593e34}
     @media (max-width: 860px) {
       #ui-overlay {
         padding: 8px;
@@ -1081,19 +1105,78 @@
     <div id="ui-overlay"></div>
     <div id="title-overlay">
       <div class="title-card">
-        <h1 class="title-heading">うたうのらいふ（仮題名）</h1>
-        <p class="title-desc">
-          OCやFAキャラクターのパーツPNGや家具を箱庭のお部屋に並べて、<br>
-          なでたり、ごはんをあげたり、写真撮影を楽しめるツール（ゲーム？）です。
-        </p>
-        <button id="start-game-btn" class="start-cta" data-gate="ready" type="button">あそぶ</button>
+        <div class="title-badge" data-i18n="badge">あなたの好きなキャラクター</div>
+        <h1 class="title-heading" data-i18n="title">うたうのライフ</h1>
+        <p class="title-desc" data-i18n="desc">OCやFAキャラクターのパーツPNGや家具を箱庭のお部屋に並べて、なでたり、ごはんをあげたり、写真撮影を楽しめるツールです。</p>
+        <div id="lang-select">
+          <button type="button" data-lang="JA" class="active">🇯🇵 JA</button>
+          <button type="button" data-lang="EN" class="">🇬🇧 EN</button>
+          <button type="button" data-lang="EN-US" class="">🇺🇸 EN-US</button>
+          <button type="button" data-lang="KO" class="">🇰🇷 KO</button>
+          <button type="button" data-lang="ZH-CN">🇨🇳 ZH-CN</button>
+          <button type="button" data-lang="ZH-TW">🇹🇼 ZH-TW</button>
+          <button type="button" data-lang="ZH-HK" class="">🇭🇰 ZH-HK</button>
+          <button type="button" data-lang="RU" class="">🇷🇺 RU</button>
+          <button type="button" data-lang="PT">🇵🇹 PT</button>
+          <button type="button" data-lang="ES" class="">🇪🇸 ES</button>
+          <button type="button" data-lang="FR">🇫🇷 FR</button>
+          <button type="button" data-lang="IT">🇮🇹 IT</button>
+          <button type="button" data-lang="DE">🇩🇪 DE</button>
+          <button type="button" data-lang="PL" class="">🇵🇱 PL</button>
+          <button type="button" data-lang="TR">🇹🇷 TR</button>
+          <button type="button" data-lang="VI">🇻🇳 VI</button>
+          <button type="button" data-lang="FIL">🇵🇭 FIL</button>
+          <button type="button" data-lang="TH">🇹🇭 TH</button>
+        </div>
+        <button id="start-game-btn" class="start-cta" data-gate="ready" type="button" data-i18n="play">あそぶ</button>
       </div>
     </div>
     <div id="photo-modal"></div>
     <div id="toast-msg"></div>
   </div>
 
+  <script>
+  (function(){
+    var TITLES = {
+      'JA': {title:'うたうのライフ', badge:'あなたの好きなキャラクター', desc:'OCやFAキャラクターのパーツPNGや家具を箱庭のお部屋に並べて、なでたり、ごはんをあげたり、写真撮影を楽しめるツールです。', play:'あそぶ'},
+      'EN': {title:'Utauno Life', badge:'Your Favorite Character', desc:'Place your OC / FA character part PNGs and furniture in a tiny room, pet them, feed them, and take photos.', play:'Play'},
+      'EN-US': {title:'Utauno Life', badge:'Your Favorite Character', desc:'Place your OC / FA character part PNGs and furniture in a tiny room, pet them, feed them, and take photos.', play:'Play'},
+      'KO': {title:'우타우노 라이프', badge:'좋아하는 캐릭터', desc:'OC / FA 캐릭터 파츠 PNG와 가구를 작은 방에 놓고, 쓰다듬고, 밥을 주고, 사진을 찍을 수 있는 도구입니다.', play:'놀기'},
+      'ZH-CN': {title:'歌之生活', badge:'你喜欢的角色', desc:'把OC / FA角色的部件PNG和家具摆进小房间，可以抚摸、喂食、拍照的工具。', play:'开始玩'},
+      'ZH-TW': {title:'歌之生活', badge:'你喜歡的角色', desc:'把OC / FA角色的部件PNG和家具擺進小房間，可以撫摸、餵食、拍照的工具。', play:'開始玩'},
+      'ZH-HK': {title:'歌之生活', badge:'你鍾意嘅角色', desc:'將OC / FA角色部件PNG同家具擺入細房，可以摸、餵食、影相嘅工具。', play:'開始玩'},
+      'RU': {title:'Жизнь Утауно', badge:'Твой любимый персонаж', desc:'Расставь PNG-части OC / FA персонажа и мебель в крошечной комнате, гладь, корми и фотографируй.', play:'Играть'},
+      'PT': {title:'Vida da Utauno', badge:'Seu personagem favorito', desc:'Coloque PNGs de partes do seu personagem OC / FA e móveis num quartinho, faça carinho, alimente e tire fotos.', play:'Jogar'},
+      'ES': {title:'La vida de Utauno', badge:'Tu personaje favorito', desc:'Coloca los PNG de partes de tu personaje OC / FA y muebles en un cuartito, acarícialo, dale de comer y haz fotos.', play:'Jugar'},
+      'FR': {title:"La vie d'Utauno", badge:'Ton personnage préféré', desc:"Place les PNG de ton personnage OC / FA et des meubles dans une petite chambre, caresse-le, nourris-le et prends des photos.", play:'Jouer'},
+      'IT': {title:'La vita di Utauno', badge:'Il tuo personaggio preferito', desc:'Metti i PNG delle parti del tuo personaggio OC / FA e i mobili in una stanzetta, accarezzalo, dagli da mangiare e fai foto.', play:'Gioca'},
+      'DE': {title:'Utauno Life', badge:'Dein Lieblingscharakter', desc:'Stelle PNG-Teile deines OC / FA Charakters und Möbel in ein winziges Zimmer, streichle, füttere und fotografiere ihn.', play:'Spielen'},
+      'PL': {title:'Życie Utauno', badge:'Twoja ulubiona postać', desc:'Ustaw PNG części twojej postaci OC / FA i meble w malutkim pokoju, głaskaj, karm i rób zdjęcia.', play:'Graj'},
+      'TR': {title:"Utauno'nun Hayatı", badge:'En Sevdiğin Karakter', desc:"OC / FA karakterinin parça PNG'lerini ve mobilyaları minik odaya diz, sev, besle ve fotoğraf çek.", play:'Oyna'},
+      'VI': {title:'Cuộc sống của Utauno', badge:'Nhân vật yêu thích của bạn', desc:'Đặt PNG các bộ phận nhân vật OC / FA và nội thất vào phòng nhỏ, vuốt ve, cho ăn và chụp ảnh.', play:'Chơi'},
+      'FIL': {title:'Buhay ni Utauno', badge:'Paborito mong character', desc:'Ilagay ang PNG parts ng OC / FA character mo at furniture sa maliit na kwarto, lambingin, pakainin, at picturan.', play:'Maglaro'},
+      'TH': {title:'ชีวิตของอุทาอุโนะ', badge:'ตัวละครที่เธอชอบ', desc:'วาง PNG ชิ้นส่วนตัวละคร OC / FA และเฟอร์นิเจอร์ในห้องเล็กๆ ลูบ ให้อาหาร และถ่ายรูปได้', play:'เล่น'}
+    };
+    function applyLang(lang){
+      var d = TITLES[lang] || TITLES['JA'];
+      var t=document.querySelector('[data-i18n="title"]'); if(t) t.textContent=d.title;
+      var b=document.querySelector('[data-i18n="badge"]'); if(b) b.textContent=d.badge;
+      var de=document.querySelector('[data-i18n="desc"]'); if(de) de.textContent=d.desc;
+      var p=document.querySelector('[data-i18n="play"]'); if(p) p.textContent=d.play;
+      document.querySelectorAll('#lang-select button').forEach(function(btn){ btn.classList.toggle('active', btn.dataset.lang===lang); });
+      try{ localStorage.setItem('utauno-lang', lang); }catch(e){}
+      document.documentElement.lang = lang.toLowerCase();
+    }
+    var saved='JA'; try{ saved=localStorage.getItem('utauno-lang')||'JA'; }catch(e){}
+    if(!TITLES[saved]) saved='JA';
+    applyLang(saved);
+    document.querySelectorAll('#lang-select button').forEach(function(btn){
+      btn.addEventListener('click', function(){ applyLang(btn.dataset.lang); });
+    });
+  })();
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/phaser@4.2.1/dist/phaser.min.js" crossorigin="anonymous"></script>
   <script src="dist/bundle.js"></script>
-</body>
-</html>
+<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
+
+</body></html>
