@@ -139527,6 +139527,101 @@
     selectionGraphics;
     photoFrameGraphics;
     speechBubbleContainer;
+    static MAX_LEVEL = 10;
+    static DECAY_GRACE_DAYS = 2;
+    static DECAY_PER_DAY = 10;
+    lastLevel = 1;
+    decayApplied = false;
+    needForNextLevel(level) {
+      return 50 + (level - 1) * 30;
+    }
+    totalNeededForLevel(level) {
+      let total = 0;
+      for (let i = 1; i < level; i++) total += this.needForNextLevel(i);
+      return total;
+    }
+    getLevel() {
+      const s = this.settings;
+      if (typeof s.level === "number" && s.level >= 1) return Math.min(10, s.level);
+      let lv = 1;
+      while (lv < 10 && (this.settings.affection || 0) >= this.totalNeededForLevel(lv + 1)) lv++;
+      return lv;
+    }
+    getLevelProgress() {
+      const lv = this.getLevel();
+      if (lv >= 10) return { level: lv, inLevel: 0, need: 0 };
+      const base = this.totalNeededForLevel(lv);
+      const need = this.needForNextLevel(lv);
+      const aff = Math.max(0, this.settings.affection || 0);
+      return { level: lv, inLevel: Math.max(0, Math.min(need, aff - base)), need };
+    }
+    todayKey() {
+      const d = /* @__PURE__ */ new Date();
+      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    }
+    daysSince(dateKey) {
+      if (!dateKey) return 0;
+      const [y, m, d] = dateKey.split("-").map(Number);
+      if (!y || !m || !d) return 0;
+      const then = new Date(y, m - 1, d).getTime();
+      const now = /* @__PURE__ */ new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      return Math.max(0, Math.floor((today - then) / 864e5));
+    }
+    applyDecayIfNeeded() {
+      if (this.decayApplied) return;
+      this.decayApplied = true;
+      const s = this.settings;
+      if (!s.lastVisitDate) {
+        s.lastVisitDate = this.todayKey();
+        return;
+      }
+      const days = this.daysSince(s.lastVisitDate);
+      if (days <= 2) {
+        s.lastVisitDate = this.todayKey();
+        return;
+      }
+      const decay = (days - 2) * 10;
+      const before = this.settings.affection || 0;
+      this.settings.affection = Math.max(0, before - decay);
+      let lv = this.getLevel();
+      while (lv > 1 && this.settings.affection < this.totalNeededForLevel(lv)) {
+        lv--;
+        s.level = lv;
+      }
+      s.level = lv;
+      this.lastLevel = lv;
+      s.lastVisitDate = this.todayKey();
+      if (decay > 0 && before > 0) {
+        const anchor = this.getCharacterAnchorItem();
+        const x = anchor ? anchor.x : 0.5;
+        const y = anchor ? anchor.y : 0.6;
+        this.showSpeechBubble("\u5BC2\u3057\u304B\u3063\u305F\u3088\u301C\uFF01", x, y - 0.16);
+      }
+    }
+    checkLevelUp() {
+      const s = this.settings;
+      const lv = this.getLevel();
+      this.lastLevel = lv;
+      if (lv >= 10) return;
+      const nextNeed = this.totalNeededForLevel(lv + 1);
+      if ((this.settings.affection || 0) < nextNeed) return;
+      if (s.lastLevelUpDate === this.todayKey()) return;
+      const newLv = lv + 1;
+      s.level = newLv;
+      s.lastLevelUpDate = this.todayKey();
+      this.lastLevel = newLv;
+      const anchor = this.getCharacterAnchorItem();
+      const x = anchor ? anchor.x : 0.5;
+      const y = anchor ? anchor.y : 0.6;
+      this.spawnFloatingEmojis(x, y - 0.05, ["\u{1F389}", "\u2728", "\u{1F496}", "\u2B50", "\u266A"], 5);
+      this.showSpeechBubble(newLv >= 10 ? `\u30EC\u30D9\u30EBMAX\uFF01 Lv.10 \u306B\u306A\u3063\u305F\u3088\u266A` : `\u30EC\u30D9\u30EB\u30A2\u30C3\u30D7\uFF01 Lv.${newLv} \u306B\u306A\u3063\u305F\u3088\u266A`, x, y - 0.16);
+      this.audio.playSfx("place");
+      this.emitStateChange();
+    }
+    syncLevel() {
+      this.lastLevel = this.getLevel();
+    }
     speechBubbleTimer = 0;
     // Dragging & rub/tap state
     draggingItemId = null;
@@ -139594,6 +139689,7 @@
       void this.loadRoomData(starter, true);
       this.bindPointerEvents();
       this.resizeHandler = () => {
+        this.applyDecayIfNeeded();
         this.layoutRoomBackdrop();
         this.refreshAllTransforms();
         this.redrawPhotoFrame();
@@ -139799,6 +139895,7 @@
       this.showSpeechBubble("\u304A\u90E8\u5C4B\u3092\u521D\u671F\u72B6\u614B\u306B\u3082\u3069\u3057\u305F\u3088\u266A", 0.44, 0.34);
     }
     getRoomData() {
+      this.settings.lastVisitDate = this.todayKey();
       return {
         format: "pg2v",
         version: 1,
@@ -141234,6 +141331,7 @@
       this.audio.playSfx(canAffection ? "pet" : "swap");
       if (canAffection) {
         this.settings.affection += 1;
+        this.checkLevelUp();
       }
       this.spawnFloatingEmojis(normX, normY - 0.04, ["\u2728", "\u{1F495}", "\u266A", "\u{1F60A}"], 3);
       const reactIds = item.groupTag === "character" ? this.items.filter((it) => it.groupTag === "character").map((it) => it.id) : [item.id];
@@ -141265,6 +141363,7 @@
         this.lastPetSfxAt = now;
         this.audio.playSfx("pet");
         this.settings.affection += 1;
+        this.checkLevelUp();
         this.emitStateChange();
       }
       if (!isRub || now - this.lastPetParticleAt > 140) {
@@ -141315,6 +141414,7 @@
       }
       this.audio.playSfx("feed");
       this.settings.affection += 2;
+      this.checkLevelUp();
       this.emitStateChange();
       const emojis = food?.textureKey === "food_pudding" ? ["\u{1F36E}", "\u{1F496}", "\u{1F60B}", "\u2728"] : food?.textureKey === "food_pancake" ? ["\u{1F95E}", "\u{1F496}", "\u{1F60B}", "\u{1F353}"] : ["\u{1F370}", "\u{1F496}", "\u{1F60B}", "\u2728"];
       this.spawnFloatingEmojis(target.x, target.y - 0.08, emojis, 5);
