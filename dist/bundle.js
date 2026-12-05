@@ -139527,99 +139527,6 @@
     selectionGraphics;
     photoFrameGraphics;
     speechBubbleContainer;
-    static MAX_LEVEL = 10;
-    lastLevel = 1;
-    decayApplied = false;
-    needForNextLevel(level) {
-      return 50 + (level - 1) * 30;
-    }
-    totalNeededForLevel(level) {
-      let total = 0;
-      for (let i = 1; i < level; i++) total += this.needForNextLevel(i);
-      return total;
-    }
-    getLevel() {
-      const s = this.settings;
-      if (typeof s.level === "number" && s.level >= 1) return Math.min(10, s.level);
-      let lv = 1;
-      while (lv < 10 && (this.settings.affection || 0) >= this.totalNeededForLevel(lv + 1)) lv++;
-      return lv;
-    }
-    getLevelProgress() {
-      const lv = this.getLevel();
-      if (lv >= 10) return { level: lv, inLevel: 0, need: 0 };
-      const base = this.totalNeededForLevel(lv);
-      const need = this.needForNextLevel(lv);
-      const aff = Math.max(0, this.settings.affection || 0);
-      return { level: lv, inLevel: Math.max(0, Math.min(need, aff - base)), need };
-    }
-    todayKey() {
-      const d = /* @__PURE__ */ new Date();
-      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-    }
-    daysSince(dateKey) {
-      if (!dateKey) return 0;
-      const [y, m, d] = dateKey.split("-").map(Number);
-      if (!y || !m || !d) return 0;
-      const then = new Date(y, m - 1, d).getTime();
-      const now = /* @__PURE__ */ new Date();
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-      return Math.max(0, Math.floor((today - then) / 864e5));
-    }
-    applyDecayIfNeeded() {
-      if (this.decayApplied) return;
-      this.decayApplied = true;
-      const s = this.settings;
-      if (!s.lastVisitDate) {
-        s.lastVisitDate = this.todayKey();
-        return;
-      }
-      const days = this.daysSince(s.lastVisitDate);
-      if (days <= 2) {
-        s.lastVisitDate = this.todayKey();
-        return;
-      }
-      const decay = (days - 2) * 10;
-      const before = this.settings.affection || 0;
-      this.settings.affection = Math.max(0, before - decay);
-      let lv = this.getLevel();
-      while (lv > 1 && this.settings.affection < this.totalNeededForLevel(lv)) {
-        lv--;
-        s.level = lv;
-      }
-      s.level = lv;
-      this.lastLevel = lv;
-      s.lastVisitDate = this.todayKey();
-      if (decay > 0 && before > 0) {
-        const anchor = this.getCharacterAnchorItem();
-        const x = anchor ? anchor.x : 0.5;
-        const y = anchor ? anchor.y : 0.6;
-        this.showSpeechBubble("\u5BC2\u3057\u304B\u3063\u305F\u3088\u301C\uFF01", x, y - 0.16);
-      }
-    }
-    checkLevelUp() {
-      const s = this.settings;
-      const lv = this.getLevel();
-      this.lastLevel = lv;
-      if (lv >= 10) return;
-      const nextNeed = this.totalNeededForLevel(lv + 1);
-      if ((this.settings.affection || 0) < nextNeed) return;
-      if (s.lastLevelUpDate === this.todayKey()) return;
-      const newLv = lv + 1;
-      s.level = newLv;
-      s.lastLevelUpDate = this.todayKey();
-      this.lastLevel = newLv;
-      const anchor = this.getCharacterAnchorItem();
-      const x = anchor ? anchor.x : 0.5;
-      const y = anchor ? anchor.y : 0.6;
-      this.spawnFloatingEmojis(x, y - 0.05, ["\u{1F389}", "\u2728", "\u{1F496}", "\u2B50", "\u266A"], 5);
-      this.showSpeechBubble(newLv >= 10 ? `\u30EC\u30D9\u30EBMAX\uFF01 Lv.10 \u306B\u306A\u3063\u305F\u3088\u266A` : `\u30EC\u30D9\u30EB\u30A2\u30C3\u30D7\uFF01 Lv.${newLv} \u306B\u306A\u3063\u305F\u3088\u266A`, x, y - 0.16);
-      this.audio.playSfx("place");
-      this.emitStateChange();
-    }
-    syncLevel() {
-      this.lastLevel = this.getLevel();
-    }
     speechBubbleTimer = 0;
     // Dragging & rub/tap state
     draggingItemId = null;
@@ -139687,7 +139594,6 @@
       void this.loadRoomData(starter, true);
       this.bindPointerEvents();
       this.resizeHandler = () => {
-        this.applyDecayIfNeeded();
         this.layoutRoomBackdrop();
         this.refreshAllTransforms();
         this.redrawPhotoFrame();
@@ -139893,7 +139799,6 @@
       this.showSpeechBubble("\u304A\u90E8\u5C4B\u3092\u521D\u671F\u72B6\u614B\u306B\u3082\u3069\u3057\u305F\u3088\u266A", 0.44, 0.34);
     }
     getRoomData() {
-      this.settings.lastVisitDate = this.todayKey();
       return {
         format: "pg2v",
         version: 1,
@@ -139909,7 +139814,6 @@
       };
     }
     getSettings() {
-      this.syncLevel();
       return { ...this.settings };
     }
     getItems() {
@@ -141073,39 +140977,15 @@
         }
         const topItem = this.pickTopItemFromOver(currentlyOver);
         if (!topItem) {
-          const { wallH } = this.getRoomMetrics();
-          const tapNorm0 = this.screenToNorm(pointer.x, pointer.y);
-          if (pointer.y < wallH) {
-            this.spawnTapRipple(tapNorm0.x, tapNorm0.y);
-            return;
-          }
-          if (this.mode === "feed") {
-            let nearest = null;
-            let best = 0.18;
-            for (const it of this.items) {
-              if (!it.care.isFood) continue;
-              const d = Math.hypot(it.x - tapNorm0.x, it.y - tapNorm0.y);
-              if (d < best) {
-                best = d;
-                nearest = it;
-              }
-            }
-            if (nearest) {
-              this.draggingItemId = nearest.id;
-              this.dragInitialPositions.clear();
-              this.dragInitialPositions.set(nearest.id, { x: nearest.x, y: nearest.y });
-              return;
-            }
-          }
-          this.pendingEmptyTap = { x: tapNorm0.x, y: tapNorm0.y };
-          this.spawnTapRipple(tapNorm0.x, tapNorm0.y);
+          this.pendingEmptyTap = { x: pointer.x / w, y: pointer.y / h };
+          this.spawnTapRipple(pointer.x / w, pointer.y / h);
           if (this.mode === "move") {
             this.selectItem(null);
           }
           return;
         }
         if (this.mode === "pet") {
-          this.triggerPetReaction(topItem, this.screenToNorm(pointer.x, pointer.y).x, this.screenToNorm(pointer.x, pointer.y).y, false);
+          this.triggerPetReaction(topItem, pointer.x / w, pointer.y / h, false);
           return;
         }
         if (this.mode === "feed") {
@@ -141137,14 +141017,14 @@
         if (this.isPointerDown && this.mode === "pet") {
           if (hitItem && Math.hypot(pointer.x - this.lastRubPointerPos.x, pointer.y - this.lastRubPointerPos.y) >= 2) {
             this.lastRubPointerPos.set(pointer.x, pointer.y);
-            this.triggerPetReaction(hitItem, this.screenToNorm(pointer.x, pointer.y).x, this.screenToNorm(pointer.x, pointer.y).y, true);
+            this.triggerPetReaction(hitItem, pointer.x / w, pointer.y / h, true);
           }
           return;
         }
         if (this.isPointerDown && !this.draggingItemId && !this.draggingStickerId) {
           if ((this.mode === "move" || this.mode === "photo") && hitItem && this.settings.globalPetEnabled && hitItem.care.pettable && this.isCharacterItem(hitItem) && Math.hypot(pointer.x - this.lastRubPointerPos.x, pointer.y - this.lastRubPointerPos.y) >= 3) {
             this.lastRubPointerPos.set(pointer.x, pointer.y);
-            this.triggerPetReaction(hitItem, this.screenToNorm(pointer.x, pointer.y).x, this.screenToNorm(pointer.x, pointer.y).y, true);
+            this.triggerPetReaction(hitItem, pointer.x / w, pointer.y / h, true);
           }
           return;
         }
@@ -141179,7 +141059,7 @@
             }
             if (now <= this.hoverRubActiveUntil && Math.hypot(pointer.x - this.lastRubPointerPos.x, pointer.y - this.lastRubPointerPos.y) >= 3) {
               this.lastRubPointerPos.set(pointer.x, pointer.y);
-              this.triggerPetReaction(hitItem, this.screenToNorm(pointer.x, pointer.y).x, this.screenToNorm(pointer.x, pointer.y).y, true);
+              this.triggerPetReaction(hitItem, pointer.x / w, pointer.y / h, true);
             }
           } else {
             this.hoverRubItemId = null;
@@ -141194,9 +141074,8 @@
           return;
         }
         this.dragMoved = true;
-        const { stageW, stageH } = this.getRoomMetrics();
-        const dxNorm = (pointer.x - this.dragStartPointer.x) / stageW;
-        const dyNorm = (pointer.y - this.dragStartPointer.y) / stageH;
+        const dxNorm = (pointer.x - this.dragStartPointer.x) / w;
+        const dyNorm = (pointer.y - this.dragStartPointer.y) / h;
         if (this.draggingStickerId) {
           const init = this.dragInitialPositions.get(this.draggingStickerId);
           const st = this.stickers.find((s) => s.id === this.draggingStickerId);
@@ -141215,26 +141094,13 @@
               it.y = import_phaser.default.Math.Clamp(init.y + dyNorm, 0.12, 0.92);
             }
           }
-          if (this.mode === "feed") {
-            const draggedFood = this.items.find((it) => it.id === this.draggingItemId);
-            if (draggedFood && draggedFood.care.isFood) {
-              const target = this.findNearestFeedable(draggedFood);
-              if (target) {
-                const d = Math.hypot(draggedFood.x - target.x, draggedFood.y - target.y);
-                if (d < 0.22) {
-                  draggedFood.x += (target.x - draggedFood.x) * 0.45;
-                  draggedFood.y += (target.y - 0.03 - draggedFood.y) * 0.45;
-                }
-              }
-            }
-          }
           this.refreshAllTransforms();
         }
       });
       this.input.on("pointerup", (pointer) => {
         const { w, h } = this.getRoomMetrics();
         if (this.pendingEmptyTap && !this.dragMoved && !this.draggingItemId && !this.draggingStickerId) {
-          if (this.mode === "move" || this.mode === "pet") {
+          if (this.mode === "move") {
             this.requestCharacterMoveTo(this.pendingEmptyTap.x, this.pendingEmptyTap.y);
           }
         }
@@ -141248,17 +141114,22 @@
                 this.triggerFeedReaction(target, dragged);
               } else {
                 const dist = Math.hypot(dragged.x - target.x, dragged.y - target.y);
-                if (dist < 0.22) {
+                if (dist < 0.16) {
                   this.triggerFeedReaction(target, dragged);
+                  const init = this.dragInitialPositions.get(dragged.id);
+                  if (init) {
+                    dragged.x = init.x;
+                    dragged.y = init.y;
+                  }
                 }
               }
             }
           } else if (dragged && !this.dragMoved) {
             if (this.mode === "move" || this.mode === "photo" && this.photoExpressionOverride === null) {
               if (this.isCharacterItem(dragged)) {
-                this.triggerTapReaction(dragged, this.screenToNorm(pointer.x, pointer.y).x, this.screenToNorm(pointer.x, pointer.y).y);
+                this.triggerTapReaction(dragged, pointer.x / w, pointer.y / h);
               } else if (dragged.care.pettable && this.settings.globalPetEnabled) {
-                this.triggerPetReaction(dragged, this.screenToNorm(pointer.x, pointer.y).x, this.screenToNorm(pointer.x, pointer.y).y, false);
+                this.triggerPetReaction(dragged, pointer.x / w, pointer.y / h, false);
               }
             }
           }
@@ -141313,10 +141184,8 @@
     requestCharacterMoveTo(normX, normY) {
       const anchor = this.getCharacterAnchorItem() ?? this.getFaceLayerItem();
       if (!anchor) return;
-      const wallNormY = this.screenToNorm(0, this.getRoomMetrics().wallH).y;
-      const floorTop = Math.max(0.18, wallNormY + 0.02);
       const targetX = import_phaser.default.Math.Clamp(normX, 0.12, 0.88);
-      const targetY = import_phaser.default.Math.Clamp(normY, floorTop, 0.88);
+      const targetY = import_phaser.default.Math.Clamp(normY, 0.18, 0.88);
       if (Math.hypot(anchor.x - targetX, anchor.y - targetY) < 0.03) {
         this.triggerTapReaction(anchor, targetX, targetY);
         return;
@@ -141338,7 +141207,6 @@
       this.audio.playSfx(canAffection ? "pet" : "swap");
       if (canAffection) {
         this.settings.affection += 1;
-        this.checkLevelUp();
       }
       this.spawnFloatingEmojis(normX, normY - 0.04, ["\u2728", "\u{1F495}", "\u266A", "\u{1F60A}"], 3);
       const reactIds = item.groupTag === "character" ? this.items.filter((it) => it.groupTag === "character").map((it) => it.id) : [item.id];
@@ -141370,7 +141238,6 @@
         this.lastPetSfxAt = now;
         this.audio.playSfx("pet");
         this.settings.affection += 1;
-        this.checkLevelUp();
         this.emitStateChange();
       }
       if (!isRub || now - this.lastPetParticleAt > 140) {
@@ -141402,28 +141269,14 @@
         this.showSpeechBubble("\u300C\u3054\u306F\u3093\u300D\u53CD\u5FDC\u306F\u30AA\u30D5\u4E2D\u3060\u3088", target.x, target.y - 0.14);
         return;
       }
-      if (food) {
-        const saved = this.dragInitialPositions.get(food.id);
-        const origX = saved ? saved.x : food.x;
-        const origY = saved ? saved.y : food.y;
-        const foodId = food.id;
-        food.x = target.x;
-        food.y = target.y - 0.03;
-        this.refreshAllTransforms();
-        this.time.delayedCall(1e3, () => {
-          const f = this.items.find((it) => it.id === foodId);
-          if (!f) return;
-          if (this.draggingItemId === foodId) return;
-          f.x = origX;
-          f.y = origY;
-          this.refreshAllTransforms();
-        });
-      }
       this.audio.playSfx("feed");
       this.settings.affection += 2;
-      this.checkLevelUp();
       this.emitStateChange();
-      const emojis = food?.textureKey === "food_pudding" ? ["\u{1F36E}", "\u{1F496}", "\u{1F60B}", "\u2728"] : food?.textureKey === "food_pancake" ? ["\u{1F95E}", "\u{1F496}", "\u{1F60B}", "\u{1F353}"] : ["\u{1F370}", "\u{1F496}", "\u{1F60B}", "\u2728"];
+      const foodName = `${food?.label ?? ""} ${food?.textureKey ?? ""}`.toLowerCase();
+      const isSpicy = foodName.includes("\u30AD\u30E0\u30C1") || foodName.includes("kimchi") || foodName.includes("\u8F9B") || foodName.includes("\u5510\u8F9B\u5B50") || foodName.includes("\u30AB\u30EC\u30FC") || foodName.includes("\u9EBB\u5A46") || foodName.includes("curry") || foodName.includes("spicy");
+      const isSour = foodName.includes("\u3059\u3063\u3071") || foodName.includes("\u9178\u3063\u3071") || foodName.includes("\u30EC\u30E2\u30F3") || foodName.includes("\u6885") || foodName.includes("lemon");
+      const isSweet = foodName.includes("\u30D7\u30EA\u30F3") || foodName.includes("\u30D1\u30F3\u30B1\u30FC\u30AD") || foodName.includes("\u30B1\u30FC\u30AD") || foodName.includes("\u7518") || foodName.includes("\u30C1\u30E7\u30B3") || foodName.includes("\u30A2\u30A4\u30B9") || foodName.includes("\u30AF\u30C3\u30AD\u30FC") || foodName.includes("pudding") || foodName.includes("pancake") || foodName.includes("cake");
+      const emojis = isSpicy ? ["\u{1F336}\uFE0F", "\u{1F525}", "\u{1F60B}", "\u{1F496}"] : isSour ? ["\u{1F34B}", "\u{1F60B}", "\u2728", "\u{1F496}"] : food?.textureKey === "food_pudding" ? ["\u{1F36E}", "\u{1F496}", "\u{1F60B}", "\u2728"] : food?.textureKey === "food_pancake" ? ["\u{1F95E}", "\u{1F496}", "\u{1F60B}", "\u{1F353}"] : ["\u{1F370}", "\u{1F496}", "\u{1F60B}", "\u2728"];
       this.spawnFloatingEmojis(target.x, target.y - 0.08, emojis, 5);
       const reactIds = target.groupTag === "character" ? this.items.filter((it) => it.groupTag === "character").map((it) => it.id) : [target.id];
       for (const id of reactIds) {
@@ -141439,7 +141292,7 @@
         this.activeExpressionTimer = 2;
         this.refreshAllTransforms();
       }
-      const lines = ["\u3082\u3050\u3082\u3050\u2026\u304A\u3044\u3057\u3044\uFF01", "\u3042\u307E\u304F\u3066\u3057\u3042\u308F\u305B\u301C\u266A", "\u3054\u3061\u305D\u3046\u3055\u307E\u2661", "\u307B\u3063\u307A\u304C\u843D\u3061\u305D\u3046\u2728"];
+      const lines = isSpicy ? ["\u8F9B\u3063\uFF01\u3067\u3082\u7F8E\u5473\u3057\u3044\u301C\u{1F525}", "\u30D2\u30EA\u30D2\u30EA\u3059\u308B\u301C\uFF01\u3067\u3082\u597D\u304D\u2661", "\u8F9B\u3044\u306E\u304C\u30AF\u30BB\u306B\u306A\u308B\u301C\uFF01", "\u3082\u3050\u3082\u3050\u2026\u8F9B\u3046\u307E\u3063\uFF01"] : isSour ? ["\u3059\u3063\u3071\u301C\uFF01\u3067\u3082\u7F8E\u5473\u3057\u3044\u266A", "\u304D\u3085\u30FC\u3063\u3066\u306A\u308B\u301C\u{1F34B}", "\u3082\u3050\u3082\u3050\u2026\u3059\u3063\u3071\u3046\u307E\u3063\uFF01"] : isSweet ? ["\u3042\u307E\u304F\u3066\u3057\u3042\u308F\u305B\u301C\u266A", "\u3082\u3050\u3082\u3050\u2026\u3042\u307E\u301C\u3044\u2661", "\u307B\u3063\u307A\u304C\u843D\u3061\u305D\u3046\u2728", "\u3054\u3061\u305D\u3046\u3055\u307E\u2661"] : ["\u3082\u3050\u3082\u3050\u2026\u304A\u3044\u3057\u3044\uFF01", "\u3054\u3061\u305D\u3046\u3055\u307E\u2661", "\u307B\u3063\u307A\u304C\u843D\u3061\u305D\u3046\u2728", "\u304A\u304B\u308F\u308A\u307B\u3057\u3044\u306A\u266A"];
       this.showSpeechBubble(lines[Math.floor(Math.random() * lines.length)], target.x, target.y - 0.18);
     }
     spawnFloatingEmojis(normX, normY, pool, count) {
@@ -141733,11 +141586,7 @@
         sprite.setScale(finalScale);
         sprite.setAngle(finalAngle);
         sprite.setFlipX(finalFlipX);
-        if (this.mode === "feed" && this.draggingItemId === data.id && data.care.isFood) {
-          sprite.setDepth(5e3);
-        } else {
-          sprite.setDepth(data.depth);
-        }
+        sprite.setDepth(data.depth);
       }
       const curExpr = this.getCurrentExpression();
       if (curExpr !== this.lastDisplayedExpression) {
