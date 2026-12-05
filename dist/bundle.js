@@ -143524,14 +143524,9 @@
       roomScene.onStateChange(() => {
         syncWindowGameState();
         const snapshot = roomScene.getRoomData();
-        if (JSON.stringify(snapshot).length < 58e3) {
-          void saveState(snapshot);
-        }
+        void saveState(snapshot);
       });
-      registerAutoSave(() => {
-        const snapshot = roomScene.getRoomData();
-        return JSON.stringify(snapshot).length < 58e3 ? snapshot : void 0;
-      });
+      registerAutoSave(() => roomScene.getRoomData());
       syncWindowGameState();
     });
     const titleOverlay = document.getElementById("title-overlay");
