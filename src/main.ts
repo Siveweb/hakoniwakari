@@ -142,18 +142,14 @@ async function boot(): Promise<void> {
       await roomScene.loadRoomData(saved, true);
     }
 
+    // 58KB制限を外した: 自作PNGはすぐ58KBを超えて、セーブが無視されて消える原因だった
     roomScene.onStateChange(() => {
       syncWindowGameState();
       const snapshot = roomScene.getRoomData();
-      if (JSON.stringify(snapshot).length < 58000) {
-        void saveState(snapshot);
-      }
+      void saveState(snapshot);
     });
 
-    registerAutoSave(() => {
-      const snapshot = roomScene.getRoomData();
-      return JSON.stringify(snapshot).length < 58000 ? snapshot : undefined;
-    });
+    registerAutoSave(() => roomScene.getRoomData());
 
     syncWindowGameState();
   });
