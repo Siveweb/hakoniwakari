@@ -107,6 +107,7 @@ export class RoomScene extends Phaser.Scene {
   private hoverRubActiveUntil = 0;
 
   private stateListeners: Array<() => void> = [];
+  private immediateSaveListeners: Array<() => void> = [];
   private expressionListeners: Array<() => void> = [];
   private readyListeners: Array<() => void> = [];
   private isSceneReady = false;
@@ -177,6 +178,7 @@ export class RoomScene extends Phaser.Scene {
       }
       this.audio?.dispose();
       this.stateListeners = [];
+      this.immediateSaveListeners = [];
       this.expressionListeners = [];
       this.readyListeners = [];
     });
@@ -196,6 +198,16 @@ export class RoomScene extends Phaser.Scene {
 
   public onStateChange(cb: () => void): void {
     this.stateListeners.push(cb);
+  }
+
+  public onImmediateSave(cb: () => void): void {
+    this.immediateSaveListeners.push(cb);
+  }
+
+  public requestImmediateSave(): void {
+    for (const cb of this.immediateSaveListeners) {
+      cb();
+    }
   }
 
   public onExpressionChange(cb: () => void): void {
@@ -433,6 +445,7 @@ export class RoomScene extends Phaser.Scene {
     const def = createDefaultRoomData();
     def.settings.muted = this.settings.muted;
     await this.loadRoomData(def);
+    this.requestImmediateSave();
     this.showSpeechBubble(t().bubbleReset, 0.44, 0.34);
   }
 
