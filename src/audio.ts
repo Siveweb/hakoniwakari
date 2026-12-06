@@ -1,6 +1,25 @@
 import Phaser from 'phaser';
+import { clearCustomBgmState, loadCustomBgmState, saveCustomBgmState } from './platform';
 
 export type SfxName = 'click' | 'place' | 'pet' | 'feed' | 'shutter' | 'swap';
+
+function readFileAsArrayBuffer(file: File): Promise<ArrayBuffer | null> {
+  if (typeof file.arrayBuffer === 'function') {
+    return file.arrayBuffer().catch(() => null);
+  }
+  return new Promise((resolve) => {
+    try {
+      const reader = new FileReader();
+      reader.onload = () => {
+        resolve(reader.result instanceof ArrayBuffer ? reader.result : null);
+      };
+      reader.onerror = () => resolve(null);
+      reader.readAsArrayBuffer(file);
+    } catch {
+      resolve(null);
+    }
+  });
+}
 
 type GuardedAudioContext = AudioContext & { __pfResumeGuarded?: boolean };
 
@@ -40,6 +59,8 @@ export class AudioManager {
   private customAudio?: HTMLAudioElement;
   private customObjectUrl: string | null = null;
   private customTrackName: string | null = null;
+  private customAudioBuffer: ArrayBuffer | null = null;
+  private customAudioMime = 'audio/mpeg';
   private muted = false;
   private started = false;
   private bgmPaused = false;
@@ -124,6 +145,7 @@ export class AudioManager {
       }
     }
     this.customTrackName = null;
+    this.customAudioBuffer = null;
   }
 
   private ensureDefaultBgmInstance(): void {
@@ -182,7 +204,58 @@ export class AudioManager {
     }
   }
 
+  private persistCurrentCustomBgm(): void {
+    if (!this.customAudioBuffer || !this.customTrackName) return;
+    void saveCustomBgmState({
+      name: this.customTrackName,
+      type: this.customAudioMime,
+      buffer: this.customAudioBuffer,
+      loop: this.bgmLoop,
+      volume: this.bgmVolume,
+      savedAt: Date.now(),
+    });
+  }
+
+  public async restoreSavedCustomBgm(): Promise<boolean> {
+    const saved = await loadCustomBgmState();
+    if (!saved) return false;
+    let url = '';
+    try {
+      const blob = new Blob([saved.buffer], { type: saved.type || 'audio/mpeg' });
+      url = URL.createObjectURL(blob);
+    } catch {
+      return false;
+    }
+
+    this.revokeCustomAudio();
+    this.bgmLoop = typeof saved.loop === 'boolean' ? saved.loop : true;
+    this.bgmVolume = Math.max(0, Math.min(1, Number.isFinite(saved.volume) ? saved.volume : 0.34));
+
+    const audio = new Audio();
+    audio.preload = 'auto';
+    audio.loop = this.bgmLoop;
+    audio.volume = this.bgmVolume;
+    audio.muted = this.muted;
+    audio.src = url;
+    audio.onended = () => {
+      if (!this.bgmLoop && this.customAudio === audio) {
+        this.bgmPaused = true;
+        this.emitChange();
+      }
+    };
+
+    this.customAudio = audio;
+    this.customObjectUrl = url;
+    this.customTrackName = saved.name || 'Custom BGM';
+    this.customAudioBuffer = saved.buffer;
+    this.customAudioMime = saved.type || 'audio/mpeg';
+    this.bgmPaused = false;
+    this.emitChange();
+    return true;
+  }
+
   public async loadCustomBgm(file: File): Promise<{ ok: boolean; blocked: boolean }> {
+    const bufferPromise = readFileAsArrayBuffer(file);
     let url = '';
     try {
       url = URL.createObjectURL(file);
@@ -222,8 +295,17 @@ export class AudioManager {
     this.customAudio = audio;
     this.customObjectUrl = url;
     this.customTrackName = file.name || 'Custom BGM';
+    this.customAudioMime = file.type || 'audio/mpeg';
     this.started = true;
     this.bgmPaused = false;
+
+    const persistBuffer = async () => {
+      const buf = await bufferPromise;
+      if (buf && buf.byteLength > 0 && this.customAudio === audio) {
+        this.customAudioBuffer = buf;
+        this.persistCurrentCustomBgm();
+      }
+    };
 
     try {
       const playPromise = audio.play();
@@ -235,6 +317,7 @@ export class AudioManager {
         this.emitChange();
         return { ok: false, blocked: false };
       }
+      void persistBuffer();
       this.emitChange();
       return { ok: true, blocked: false };
     } catch (err) {
@@ -246,6 +329,7 @@ export class AudioManager {
       }
       // Safari / mobile browsers may block playback if gesture token expired in async file picker
       this.bgmPaused = true;
+      void persistBuffer();
       this.emitChange();
       return { ok: true, blocked: true };
     }
@@ -253,6 +337,7 @@ export class AudioManager {
 
   public clearCustomBgm(): void {
     this.revokeCustomAudio();
+    void clearCustomBgmState();
     if (!this.bgmPaused && !this.muted && this.started) {
       if (this.ensureContextReady()) {
         try {
@@ -341,6 +426,7 @@ export class AudioManager {
         // Ignore
       }
     }
+    this.persistCurrentCustomBgm();
     this.emitChange();
   }
 
@@ -366,6 +452,7 @@ export class AudioManager {
         // Ignore
       }
     }
+    this.persistCurrentCustomBgm();
     this.emitChange();
   }
 

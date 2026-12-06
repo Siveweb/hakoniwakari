@@ -10,7 +10,13 @@ import {
   t,
   type LocaleCode,
 } from './i18n';
-import { loadSavedState, registerAutoSave, saveState } from './platform';
+import {
+  flushPendingSave,
+  loadSavedState,
+  registerAutoSave,
+  saveStateImmediate,
+  scheduleSaveState,
+} from './platform';
 import { RoomScene } from './scenes/RoomScene';
 import type { Pg2vSaveData } from './types';
 import { AppUI } from './ui/AppUI';
@@ -48,19 +54,14 @@ function enableTileSpriteHardwareRepeat(game: Phaser.Game): void {
 function renderTitleOverlayLocale(): void {
   const dict = t();
   const meta = getLocaleMeta();
-  const badgeEl = document.getElementById('title-badge-el');
   const headingEl = document.getElementById('title-heading-el');
   const descEl = document.getElementById('title-desc-el');
   const startBtn = document.getElementById('start-game-btn');
   const langSlot = document.getElementById('title-lang-slot');
 
-  if (badgeEl) badgeEl.textContent = dict.titleBadge;
   if (headingEl) headingEl.textContent = dict.appName;
   if (descEl) {
-    descEl.innerHTML = '';
-    descEl.appendChild(document.createTextNode(dict.titleDescLine1));
-    descEl.appendChild(document.createElement('br'));
-    descEl.appendChild(document.createTextNode(dict.titleDescLine2));
+    descEl.textContent = dict.titleDesc;
   }
   if (startBtn) startBtn.textContent = dict.playBtn;
 
@@ -277,29 +278,45 @@ async function boot(): Promise<void> {
     syncWindowGameState();
   });
 
+  let hasHydrated = false;
+
   roomScene.onReady(async () => {
     appUI = new AppUI(roomScene);
 
-    // Hydrate saved state safely (keep within 64KB quota for auto-save)
+    // Hydrate saved room state (IndexedDB + platform storage + localStorage) and custom BGM
     const saved = await loadSavedState<Pg2vSaveData | null>(null);
     if (saved && Array.isArray(saved.items) && saved.items.length > 0) {
       await roomScene.loadRoomData(saved, true);
     }
+    await roomScene.audio.restoreSavedCustomBgm();
+    hasHydrated = true;
 
     roomScene.onStateChange(() => {
       syncWindowGameState();
-      const snapshot = roomScene.getRoomData();
-      if (JSON.stringify(snapshot).length < 58000) {
-        void saveState(snapshot);
+      scheduleSaveState(() => roomScene.getRoomData(), 350);
+    });
+
+    roomScene.onImmediateSave(() => {
+      syncWindowGameState();
+      void saveStateImmediate(roomScene.getRoomData());
+    });
+
+    registerAutoSave(() => (hasHydrated ? roomScene.getRoomData() : undefined));
+
+    const handleTabHide = () => {
+      if (!hasHydrated) return;
+      flushPendingSave(() => roomScene.getRoomData());
+    };
+    window.addEventListener('pagehide', handleTabHide);
+    window.addEventListener('beforeunload', handleTabHide);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        handleTabHide();
       }
     });
 
-    registerAutoSave(() => {
-      const snapshot = roomScene.getRoomData();
-      return JSON.stringify(snapshot).length < 58000 ? snapshot : undefined;
-    });
-
     syncWindowGameState();
+    appUI.render();
   });
 
   // Title Screen Start CTA
