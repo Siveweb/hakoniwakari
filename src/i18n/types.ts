@@ -228,6 +228,9 @@ export interface TranslationDict {
   photoAlt: string;
   savePngBtn: string;
   retakeBtn: string;
+  photoLongPressHint: string;
+  photoSavedMsg: string;
+  photoPopupBlocked: string;
 
   // Preset Names & Default Labels
   partPresets: string[];

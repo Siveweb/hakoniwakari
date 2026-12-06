@@ -193,6 +193,9 @@ export const LOCALES_B: Record<
     photoAlt: 'Foto capturada',
     savePngBtn: '⬇ Guardar PNG',
     retakeBtn: 'Repetir',
+    photoLongPressHint: 'Consejo: también puedes mantener pulsada o hacer clic derecho en la foto para guardarla.',
+    photoSavedMsg: '¡Guardando “{name}”! (Si no descarga, usa los botones de abajo o mantén pulsada / haz clic derecho en la imagen)',
+    photoPopupBlocked: 'Ventana bloqueada. Prueba “Guardar Manual” o mantén pulsada / haz clic derecho en la foto.',
 
     partPresets: ['Pierna Izq', 'Pierna Der', 'Torso', 'Brazo Izq', 'Brazo Der', 'Cara', 'Pelo (1)', 'Pelo (2)'],
     presets: {
@@ -482,6 +485,9 @@ export const LOCALES_B: Record<
     photoAlt: 'Photo prise',
     savePngBtn: '⬇ Enregistrer PNG',
     retakeBtn: 'Reprendre',
+    photoLongPressHint: 'Astuce : vous pouvez aussi appuyer longuement ou faire un clic droit sur la photo pour l’enregistrer.',
+    photoSavedMsg: 'Enregistrement de « {name} » lancé ! (Si rien ne télécharge, utilisez les boutons ci-dessous ou un appui long / clic droit sur l’image)',
+    photoPopupBlocked: 'Fenêtre bloquée. Essayez « Sauver Manuel » ou un appui long / clic droit sur la photo.',
 
     partPresets: ['Jambe G', 'Jambe D', 'Torse', 'Bras G', 'Bras D', 'Visage', 'Cheveux (1)', 'Cheveux (2)'],
     presets: {
@@ -771,6 +777,9 @@ export const LOCALES_B: Record<
     photoAlt: 'Foto scattata',
     savePngBtn: '⬇ Salva PNG',
     retakeBtn: 'Rifai',
+    photoLongPressHint: 'Suggerimento: puoi anche tenere premuta o fare clic destro sulla foto per salvarla.',
+    photoSavedMsg: 'Salvataggio di “{name}” avviato! (Se non parte il download, usa i pulsanti sotto o tieni premuto / clic destro sull’immagine)',
+    photoPopupBlocked: 'Popup bloccato. Prova “Salva Manuale” o tieni premuto / clic destro sulla foto.',
 
     partPresets: ['Gamba Sx', 'Gamba Dx', 'Busto', 'Braccio Sx', 'Braccio Dx', 'Viso', 'Capelli (1)', 'Capelli (2)'],
     presets: {
@@ -1060,6 +1069,9 @@ export const LOCALES_B: Record<
     photoAlt: 'Aufgenommenes Foto',
     savePngBtn: '⬇ Als PNG speichern',
     retakeBtn: 'Neu aufnehmen',
+    photoLongPressHint: 'Tipp: Du kannst das Foto auch gedrückt halten oder per Rechtsklick speichern.',
+    photoSavedMsg: 'Speichern von „{name}“ gestartet! (Falls kein Download startet, nutze die Buttons unten oder langes Drücken / Rechtsklick auf das Bild)',
+    photoPopupBlocked: 'Popup blockiert. Nutze „Manuell speichern“ oder langes Drücken / Rechtsklick auf das Foto.',
 
     partPresets: ['Linkes Bein', 'Rechtes Bein', 'Torso', 'Linker Arm', 'Rechter Arm', 'Gesicht', 'Haare (1)', 'Haare (2)'],
     presets: {
@@ -1349,6 +1361,9 @@ export const LOCALES_B: Record<
     photoAlt: 'Zrobione zdjęcie',
     savePngBtn: '⬇ Zapisz PNG',
     retakeBtn: 'Powtórz',
+    photoLongPressHint: 'Wskazówka: zdjęcie można też zapisać przez przytrzymanie lub kliknięcie prawym przyciskiem myszy.',
+    photoSavedMsg: 'Rozpoczęto zapisywanie „{name}”! (Jeśli pobieranie nie ruszyło, użyj przycisków poniżej lub przytrzymaj / kliknij PPM obraz)',
+    photoPopupBlocked: 'Okno zablokowane. Spróbuj „Zapisz Ręcznie” lub przytrzymaj / kliknij PPM zdjęcie.',
 
     partPresets: ['Lewa noga', 'Prawa noga', 'Tułów', 'Lewa ręka', 'Prawa ręka', 'Twarz', 'Włosy (1)', 'Włosy (2)'],
     presets: {
@@ -1638,6 +1653,9 @@ export const LOCALES_B: Record<
     photoAlt: 'Çekilen fotoğraf',
     savePngBtn: '⬇ PNG Olarak Kaydet',
     retakeBtn: 'Yeniden Çek',
+    photoLongPressHint: 'İpucu: Kaydetmek için fotoğrafa basılı tutabilir veya sağ tıklayabilirsiniz.',
+    photoSavedMsg: '“{name}” kaydedilmeye başlandı! (İndirilmezse aşağıdaki düğmeleri kullanın veya görsele basılı tutun / sağ tıklayın)',
+    photoPopupBlocked: 'Açılır pencere engellendi. “Elle Kaydet”i veya fotoğrafa basılı tutmayı / sağ tıklamayı deneyin.',
 
     partPresets: ['Sol Bacak', 'Sağ Bacak', 'Gövde', 'Sol Kol', 'Sağ Kol', 'Yüz', 'Saç (1)', 'Saç (2)'],
     presets: {
@@ -1927,6 +1945,9 @@ export const LOCALES_B: Record<
     photoAlt: 'Ảnh đã chụp',
     savePngBtn: '⬇ Lưu PNG',
     retakeBtn: 'Chụp lại',
+    photoLongPressHint: 'Mẹo: Bạn cũng có thể nhấn giữ hoặc nhấp chuột phải vào ảnh để lưu.',
+    photoSavedMsg: 'Đã bắt đầu lưu “{name}”! (Nếu không tải xuống, hãy dùng các nút bên dưới hoặc nhấn giữ / chuột phải vào ảnh)',
+    photoPopupBlocked: 'Cửa sổ bị chặn. Hãy thử “Lưu thủ công” hoặc nhấn giữ / chuột phải vào ảnh.',
 
     partPresets: ['Chân trái', 'Chân phải', 'Thân', 'Tay trái', 'Tay phải', 'Mặt', 'Tóc (1)', 'Tóc (2)'],
     presets: {
@@ -2216,6 +2237,9 @@ export const LOCALES_B: Record<
     photoAlt: 'Nakuhang litrato',
     savePngBtn: '⬇ I-save bilang PNG',
     retakeBtn: 'Kunan Uli',
+    photoLongPressHint: 'Tip: Puwede mo ring i-long-press o i-right-click ang larawan para i-save.',
+    photoSavedMsg: 'Sinimulan ang pag-save ng “{name}”! (Kung hindi nag-download, gamitin ang mga button sa ibaba o i-long-press / i-right-click ang larawan)',
+    photoPopupBlocked: 'Na-block ang popup. Subukan ang “Mano-manong Save” o i-long-press / i-right-click ang larawan.',
 
     partPresets: ['Kaliwang Paa', 'Kanang Paa', 'Katawan', 'Kaliwang Braso', 'Kanang Braso', 'Mukha', 'Buhok (1)', 'Buhok (2)'],
     presets: {
@@ -2505,6 +2529,9 @@ export const LOCALES_B: Record<
     photoAlt: 'ภาพที่ถ่าย',
     savePngBtn: '⬇ บันทึกเป็น PNG',
     retakeBtn: 'ถ่ายใหม่',
+    photoLongPressHint: 'คำแนะนำ: สามารถกดค้างหรือคลิกขวาที่ภาพเพื่อบันทึกได้เช่นกัน',
+    photoSavedMsg: 'เริ่มบันทึก “{name}” แล้ว! (หากยังไม่ดาวน์โหลด ลองใช้ปุ่มด้านล่างหรือกดค้าง/คลิกขวาที่ภาพ)',
+    photoPopupBlocked: 'ป๊อปอัปถูกบล็อก ลองใช้ “บันทึกเอง” หรือกดค้าง/คลิกขวาที่ภาพ',
 
     partPresets: ['ขาซ้าย', 'ขาขวา', 'ลำตัว', 'แขนซ้าย', 'แขนขวา', 'ใบหน้า', 'ผม (1)', 'ผม (2)'],
     presets: {

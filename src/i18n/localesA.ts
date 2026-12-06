@@ -193,6 +193,9 @@ export const LOCALES_A: Record<
     photoAlt: '撮影した写真',
     savePngBtn: '⬇ PNGで保存する',
     retakeBtn: 'とりなおす',
+    photoLongPressHint: '※ 保存されない場合は画像を長押し・右クリックでも保存できます',
+    photoSavedMsg: '「{name}」の保存を開始しました！（保存されない場合は下のボタンや画像の長押し・右クリックをお試しください）',
+    photoPopupBlocked: 'ポップアップがブロックされました。「手動で保存」または画像の長押し・右クリックをお試しください',
 
     partPresets: ['左足', '右足', '胴体', '左腕', '右腕', '顔', '髪の毛(1)', '髪の毛(2)'],
     presets: {
@@ -482,6 +485,9 @@ export const LOCALES_A: Record<
     photoAlt: 'Captured snapshot',
     savePngBtn: '⬇ Save as PNG',
     retakeBtn: 'Retake',
+    photoLongPressHint: 'Tip: You can also long-press or right-click the photo to save.',
+    photoSavedMsg: 'Started saving “{name}”! (If it does not download, use the buttons below or long-press / right-click the image)',
+    photoPopupBlocked: 'Popup blocked. Try “Save Manually” or long-press / right-click the photo.',
 
     partPresets: ['Left Leg', 'Right Leg', 'Torso', 'Left Arm', 'Right Arm', 'Face', 'Hair (1)', 'Hair (2)'],
     presets: {
@@ -771,6 +777,9 @@ export const LOCALES_A: Record<
     photoAlt: 'Captured photo',
     savePngBtn: '⬇ Save as PNG',
     retakeBtn: 'Retake',
+    photoLongPressHint: 'Tip: You can also long-press or right-click the photo to save.',
+    photoSavedMsg: 'Started saving “{name}”! (If it does not download, use the buttons below or long-press / right-click the image)',
+    photoPopupBlocked: 'Popup blocked. Try “Save Manually” or long-press / right-click the photo.',
 
     partPresets: ['Left Leg', 'Right Leg', 'Torso', 'Left Arm', 'Right Arm', 'Face', 'Hair (1)', 'Hair (2)'],
     presets: {
@@ -1060,6 +1069,9 @@ export const LOCALES_A: Record<
     photoAlt: '촬영된 사진',
     savePngBtn: '⬇ PNG로 저장',
     retakeBtn: '다시 찍기',
+    photoLongPressHint: '※ 저장되지 않을 때는 이미지를 길게 누르거나 우클릭하여 저장할 수도 있습니다',
+    photoSavedMsg: '「{name}」 저장을 시작했습니다! (다운로드되지 않으면 아래 버튼이나 이미지 길게 누르기·우클릭을 이용해 주세요)',
+    photoPopupBlocked: '팝업이 차단되었습니다. 「수동 저장」 또는 이미지 길게 누르기·우클릭을 시도해 주세요.',
 
     partPresets: ['왼다리', '오른다리', '몸통', '왼팔', '오른팔', '얼굴', '머리(1)', '머리(2)'],
     presets: {
@@ -1349,6 +1361,9 @@ export const LOCALES_A: Record<
     photoAlt: '拍摄的照片',
     savePngBtn: '⬇ 保存为 PNG',
     retakeBtn: '重拍',
+    photoLongPressHint: '※ 若未自动保存，也可以长按或右键点击图片进行保存',
+    photoSavedMsg: '已开始保存「{name}」！（若未下载，请尝试下方按钮或长按/右键保存图片）',
+    photoPopupBlocked: '弹窗被拦截，请尝试“手动保存”或长按/右键点击图片保存',
 
     partPresets: ['左脚', '右脚', '身体', '左臂', '右臂', '脸部', '头发(1)', '头发(2)'],
     presets: {
@@ -1638,6 +1653,9 @@ export const LOCALES_A: Record<
     photoAlt: '拍攝的照片',
     savePngBtn: '⬇ 儲存為 PNG',
     retakeBtn: '重拍',
+    photoLongPressHint: '※ 若未自動儲存，也可以長按或右鍵點擊圖片儲存',
+    photoSavedMsg: '已開始儲存「{name}」！（若未下載，請嘗試下方按鈕或長按／右鍵儲存圖片）',
+    photoPopupBlocked: '彈出視窗遭封鎖，請嘗試「手動儲存」或長按／右鍵點擊圖片儲存',
 
     partPresets: ['左腳', '右腳', '身體', '左手', '右手', '臉部', '頭髮(1)', '頭髮(2)'],
     presets: {
@@ -1927,6 +1945,9 @@ export const LOCALES_A: Record<
     photoAlt: '影好嘅相',
     savePngBtn: '⬇ 儲存做 PNG',
     retakeBtn: '再影過',
+    photoLongPressHint: '※ 如果無自動儲存，亦可以長按或者右鍵點擊圖片儲存',
+    photoSavedMsg: '已開始儲存「{name}」！（如果無下載，可以試下下面掣或者長按／右鍵儲存圖片）',
+    photoPopupBlocked: '彈窗被攔截，請試下「手動儲存」或者長按／右鍵圖片儲存',
 
     partPresets: ['左腳', '右腳', '身體', '左手', '右手', '塊面', '頭髮(1)', '頭髮(2)'],
     presets: {
@@ -2216,6 +2237,9 @@ export const LOCALES_A: Record<
     photoAlt: 'Сделанное фото',
     savePngBtn: '⬇ Сохранить PNG',
     retakeBtn: 'Переснять',
+    photoLongPressHint: 'Подсказка: фото также можно сохранить долгим нажатием или правой кнопкой мыши.',
+    photoSavedMsg: 'Начато сохранение «{name}»! (Если файл не скачался, используйте кнопки ниже или долгое нажатие / ПКМ по фото)',
+    photoPopupBlocked: 'Окно заблокировано. Попробуйте «Скачать вручную» или сохраните фото через ПКМ / долгое нажатие.',
 
     partPresets: ['Лев. нога', 'Прав. нога', 'Тело', 'Лев. рука', 'Прав. рука', 'Лицо', 'Волосы (1)', 'Волосы (2)'],
     presets: {
@@ -2505,6 +2529,9 @@ export const LOCALES_A: Record<
     photoAlt: 'Foto capturada',
     savePngBtn: '⬇ Salvar PNG',
     retakeBtn: 'Tirar Outra',
+    photoLongPressHint: 'Dica: você também pode tocar e segurar ou clicar com o botão direito na foto para salvar.',
+    photoSavedMsg: 'Salvando “{name}”! (Se não baixar, use os botões abaixo ou toque e segure / clique com o botão direito na imagem)',
+    photoPopupBlocked: 'Pop-up bloqueado. Tente “Salvar Manual” ou toque e segure / clique com o botão direito na foto.',
 
     partPresets: ['Perna Esq', 'Perna Dir', 'Corpo', 'Braço Esq', 'Braço Dir', 'Rosto', 'Cabelo (1)', 'Cabelo (2)'],
     presets: {
