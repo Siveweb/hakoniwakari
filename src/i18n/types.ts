@@ -30,9 +30,7 @@ export interface TranslationDict {
   // App & Title Screen
   appName: string;
   docTitle: string;
-  titleBadge: string;
-  titleDescLine1: string;
-  titleDescLine2: string;
+  titleDesc: string;
   playBtn: string;
 
   // Top Bar

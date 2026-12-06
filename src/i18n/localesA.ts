@@ -5,14 +5,12 @@ export const LOCALES_A: Record<
   TranslationDict
 > = {
   ja: {
-    appName: '箱庭フレンズ',
-    docTitle: '箱庭フレンズ - パーツ配置＆お世話サンドボックス',
-    titleBadge: 'ミニチュアお部屋サンドボックス',
-    titleDescLine1: '自作キャラのパーツPNGや家具を箱庭のお部屋に並べて、',
-    titleDescLine2: 'なでたり、ごはんをあげたり、写真撮影を楽しめるツールです。',
+    appName: 'うたうのらいふ',
+    docTitle: 'うたうのらいふ',
+    titleDesc: '自作キャラ（OC・FA）のパーツ画像や家具をお部屋に並べて、なでたりごはんをあげたり、写真を撮って遊べる箱庭ツールです',
     playBtn: 'あそぶ',
 
-    brandPill: '🏡 箱庭フレンズ',
+    brandPill: '🏡 うたうのらいふ',
     modeMove: '✋ 並べる',
     modePet: '💕 なでる',
     modeFeed: '🍰 ごはん',
@@ -289,14 +287,12 @@ export const LOCALES_A: Record<
   },
 
   en: {
-    appName: 'Box Garden Friends',
-    docTitle: 'Box Garden Friends - Part Layering & Care Sandbox',
-    titleBadge: 'Miniature Room Sandbox',
-    titleDescLine1: 'Arrange custom character PNG parts and furniture in a cosy miniature room,',
-    titleDescLine2: 'then pet, feed, and capture adorable snapshots together.',
+    appName: 'Utau no Life',
+    docTitle: 'Utau no Life',
+    titleDesc: 'A cosy miniature sandbox tool where you can arrange custom character (OC/FA) part images and furniture in a room, pet and feed them, and take photos.',
     playBtn: 'Play',
 
-    brandPill: '🏡 Box Garden Friends',
+    brandPill: '🏡 Utau no Life',
     modeMove: '✋ Arrange',
     modePet: '💕 Pet',
     modeFeed: '🍰 Feed',
@@ -573,14 +569,12 @@ export const LOCALES_A: Record<
   },
 
   'en-US': {
-    appName: 'Box Garden Friends',
-    docTitle: 'Box Garden Friends - Part Layering & Care Sandbox',
-    titleBadge: 'Miniature Room Sandbox',
-    titleDescLine1: 'Arrange custom character PNG parts and furniture in a cozy miniature room,',
-    titleDescLine2: 'then pet, feed, and snap adorable photos together.',
+    appName: 'Utau no Life',
+    docTitle: 'Utau no Life',
+    titleDesc: 'A cozy miniature sandbox tool where you can arrange custom character (OC/FA) part images and furniture in a room, pet and feed them, and take photos.',
     playBtn: 'Play',
 
-    brandPill: '🏡 Box Garden Friends',
+    brandPill: '🏡 Utau no Life',
     modeMove: '✋ Arrange',
     modePet: '💕 Pet',
     modeFeed: '🍰 Feed',
@@ -857,14 +851,12 @@ export const LOCALES_A: Record<
   },
 
   ko: {
-    appName: '미니룸 프렌즈',
-    docTitle: '미니룸 프렌즈 - 파츠 배치 & 돌봄 샌드박스',
-    titleBadge: '미니어처 방 꾸미기 샌드박스',
-    titleDescLine1: '나만의 캐릭터 파츠 PNG와 가구를 작은 방에 배치하고,',
-    titleDescLine2: '쓰다듬기, 간식 주기, 사진 촬영을 즐길 수 있는 툴입니다.',
+    appName: 'Utau no Life',
+    docTitle: 'Utau no Life',
+    titleDesc: '자작 캐릭터(OC·FA)의 파츠 이미지와 가구를 방에 배치하고, 쓰다듬거나 밥을 주며 사진을 찍어 놀 수 있는 미니어처 툴입니다.',
     playBtn: '시작하기',
 
-    brandPill: '🏡 미니룸 프렌즈',
+    brandPill: '🏡 Utau no Life',
     modeMove: '✋ 배치',
     modePet: '💕 쓰다듬기',
     modeFeed: '🍰 밥주기',
@@ -1141,14 +1133,12 @@ export const LOCALES_A: Record<
   },
 
   'zh-CN': {
-    appName: '箱庭伙伴',
-    docTitle: '箱庭伙伴 - 部件摆放与互动沙盒',
-    titleBadge: '微缩房间沙盒',
-    titleDescLine1: '将自制角色部件 PNG 和家具摆放到精致的小屋中，',
-    titleDescLine2: '享受抚摸互动、喂食和拍照留念的温馨时光吧。',
+    appName: 'Utau no Life',
+    docTitle: 'Utau no Life',
+    titleDesc: '可将自创角色（OC・FA）的部件图片与家具摆放在房间里，抚摸、喂食并拍照游玩的箱庭工具。',
     playBtn: '开始游玩',
 
-    brandPill: '🏡 箱庭伙伴',
+    brandPill: '🏡 Utau no Life',
     modeMove: '✋ 摆放',
     modePet: '💕 抚摸',
     modeFeed: '🍰 喂食',
@@ -1425,14 +1415,12 @@ export const LOCALES_A: Record<
   },
 
   'zh-TW': {
-    appName: '箱庭夥伴',
-    docTitle: '箱庭夥伴 - 零件擺放與照護沙盒',
-    titleBadge: '微縮房間沙盒',
-    titleDescLine1: '將自製角色的透明 PNG 零件與家具擺進可愛的微縮房間，',
-    titleDescLine2: '盡情享受摸摸、餵食與拍照留念的療癒時光。',
+    appName: 'Utau no Life',
+    docTitle: 'Utau no Life',
+    titleDesc: '可將自創角色（OC・FA）的零件圖片與家具擺放在房間裡，摸摸、餵食並拍照遊玩的箱庭工具。',
     playBtn: '開始遊玩',
 
-    brandPill: '🏡 箱庭夥伴',
+    brandPill: '🏡 Utau no Life',
     modeMove: '✋ 擺放',
     modePet: '💕 摸摸',
     modeFeed: '🍰 餵食',
@@ -1709,14 +1697,12 @@ export const LOCALES_A: Record<
   },
 
   'zh-HK': {
-    appName: '箱庭朋友仔',
-    docTitle: '箱庭朋友仔 - 零件擺設與照顧沙盒',
-    titleBadge: '迷你房間沙盒',
-    titleDescLine1: '將自製角色的透明 PNG 零件同家具擺入溫馨迷你房間，',
-    titleDescLine2: '一齊摸摸、餵食同影相留念！',
+    appName: 'Utau no Life',
+    docTitle: 'Utau no Life',
+    titleDesc: '可以將自創角色（OC・FA）嘅零件圖片同家具擺喺房間入面，摸摸、餵食同影相玩嘅箱庭工具。',
     playBtn: '開始玩',
 
-    brandPill: '🏡 箱庭朋友仔',
+    brandPill: '🏡 Utau no Life',
     modeMove: '✋ 擺設',
     modePet: '💕 摸摸',
     modeFeed: '🍰 餵食',
@@ -1993,14 +1979,12 @@ export const LOCALES_A: Record<
   },
 
   ru: {
-    appName: 'Друзья в домике',
-    docTitle: 'Друзья в домике — Песочница заботы и деталей',
-    titleBadge: 'Миниатюрная комната-песочница',
-    titleDescLine1: 'Расставляйте детали PNG своих персонажей и мебель в уютной комнате,',
-    titleDescLine2: 'гладьте, кормите их и делайте милые снимки на память.',
+    appName: 'Utau no Life',
+    docTitle: 'Utau no Life',
+    titleDesc: 'Уютная песочница, где можно расставлять части своих персонажей (OC/FA) и мебель в комнате, гладить их, кормить и делать фотографии.',
     playBtn: 'Играть',
 
-    brandPill: '🏡 Друзья в домике',
+    brandPill: '🏡 Utau no Life',
     modeMove: '✋ Расстановка',
     modePet: '💕 Гладить',
     modeFeed: '🍰 Кормить',
@@ -2277,14 +2261,12 @@ export const LOCALES_A: Record<
   },
 
   pt: {
-    appName: 'Amigos do Jardim',
-    docTitle: 'Amigos do Jardim - Sandbox de Partes e Cuidado',
-    titleBadge: 'Sandbox de Quartinho Miniatura',
-    titleDescLine1: 'Organize partes PNG do seu personagem e móveis em um quartinho aconchegante,',
-    titleDescLine2: 'faça carinho, dê comidinhas e tire fotos adoráveis.',
+    appName: 'Utau no Life',
+    docTitle: 'Utau no Life',
+    titleDesc: 'Uma ferramenta sandbox onde você organiza partes do seu personagem (OC/FA) e móveis no quarto, faz carinho, dá comida e tira fotos.',
     playBtn: 'Jogar',
 
-    brandPill: '🏡 Amigos do Jardim',
+    brandPill: '🏡 Utau no Life',
     modeMove: '✋ Organizar',
     modePet: '💕 Carinho',
     modeFeed: '🍰 Alimentar',

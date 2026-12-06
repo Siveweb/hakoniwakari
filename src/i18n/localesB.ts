@@ -5,14 +5,12 @@ export const LOCALES_B: Record<
   TranslationDict
 > = {
   es: {
-    appName: 'Amigos del Jardín',
-    docTitle: 'Amigos del Jardín - Sandbox de Partes y Cuidado',
-    titleBadge: 'Sandbox de Cuarto Miniatura',
-    titleDescLine1: 'Coloca partes PNG de tu personaje y muebles en un cuartito acogedor,',
-    titleDescLine2: 'acarícialos, dales de comer y toma fotos adorables.',
+    appName: 'Utau no Life',
+    docTitle: 'Utau no Life',
+    titleDesc: 'Una herramienta sandbox donde puedes colocar imágenes de partes de tu personaje (OC/FA) y muebles en una habitación, acariciar, dar de comer y tomar fotos.',
     playBtn: 'Jugar',
 
-    brandPill: '🏡 Amigos del Jardín',
+    brandPill: '🏡 Utau no Life',
     modeMove: '✋ Ordenar',
     modePet: '💕 Acariciar',
     modeFeed: '🍰 Comer',
@@ -289,14 +287,12 @@ export const LOCALES_B: Record<
   },
 
   fr: {
-    appName: 'Amis du Jardin',
-    docTitle: 'Amis du Jardin - Sandbox de Pièces & Soins',
-    titleBadge: 'Sandbox Chambre Miniature',
-    titleDescLine1: 'Disposez vos pièces PNG de personnage et meubles dans une chambre cosy,',
-    titleDescLine2: 'puis caressez, nourrissez et prenez d’adorables photos souvenirs.',
+    appName: 'Utau no Life',
+    docTitle: 'Utau no Life',
+    titleDesc: 'Un outil bac à sable où vous disposez les images de pièces de votre personnage (OC/FA) et des meubles dans une chambre, les caressez, les nourrissez et prenez des photos.',
     playBtn: 'Jouer',
 
-    brandPill: '🏡 Amis du Jardin',
+    brandPill: '🏡 Utau no Life',
     modeMove: '✋ Placer',
     modePet: '💕 Caresser',
     modeFeed: '🍰 Nourrir',
@@ -573,14 +569,12 @@ export const LOCALES_B: Record<
   },
 
   it: {
-    appName: 'Amici in Stanza',
-    docTitle: 'Amici in Stanza - Sandbox di Parti e Cura',
-    titleBadge: 'Sandbox Stanza in Miniatura',
-    titleDescLine1: 'Sistema le parti PNG del tuo personaggio e i mobili in una stanzetta accogliente,',
-    titleDescLine2: 'accarezzalo, dagli da mangiare e scatta foto ricordo.',
+    appName: 'Utau no Life',
+    docTitle: 'Utau no Life',
+    titleDesc: 'Uno strumento sandbox in cui puoi sistemare immagini di parti del tuo personaggio (OC/FA) e mobili in una stanza, accarezzarlo, dargli da mangiare e scattare foto.',
     playBtn: 'Gioca',
 
-    brandPill: '🏡 Amici in Stanza',
+    brandPill: '🏡 Utau no Life',
     modeMove: '✋ Sistema',
     modePet: '💕 Carezze',
     modeFeed: '🍰 Pappa',
@@ -857,14 +851,12 @@ export const LOCALES_B: Record<
   },
 
   de: {
-    appName: 'Kasten-Garten Freunde',
-    docTitle: 'Kasten-Garten Freunde - Teile & Pflege Sandbox',
-    titleBadge: 'Miniatur-Zimmer Sandbox',
-    titleDescLine1: 'Platziere eigene Charakter-PNG-Teile und Möbel in einem gemütlichen Mini-Zimmer,',
-    titleDescLine2: 'streichle, füttere deinen Freund und mach süße Erinnerungsfotos.',
+    appName: 'Utau no Life',
+    docTitle: 'Utau no Life',
+    titleDesc: 'Ein Sandbox-Tool, in dem du eigene Charakter-Teilebilder (OC/FA) und Möbel in einem Zimmer anordnen, streicheln, füttern und Fotos machen kannst.',
     playBtn: 'Spielen',
 
-    brandPill: '🏡 Kasten-Garten Freunde',
+    brandPill: '🏡 Utau no Life',
     modeMove: '✋ Ordnen',
     modePet: '💕 Streicheln',
     modeFeed: '🍰 Füttern',
@@ -1141,14 +1133,12 @@ export const LOCALES_B: Record<
   },
 
   pl: {
-    appName: 'Przyjaciele Pokoiku',
-    docTitle: 'Przyjaciele Pokoiku - Piaskownica Części i Opieki',
-    titleBadge: 'Miniaturowy Pokoik Sandbox',
-    titleDescLine1: 'Ułóż własne części postaci PNG i mebelki w przytulnym pokoiku,',
-    titleDescLine2: 'głaszcz, karm i rób urocze pamiątkowe zdjęcia.',
+    appName: 'Utau no Life',
+    docTitle: 'Utau no Life',
+    titleDesc: 'Narzędzie sandbox, w którym możesz układać grafiki części własnej postaci (OC/FA) i meble w pokoju, głaskać, karmić oraz robić zdjęcia.',
     playBtn: 'Graj',
 
-    brandPill: '🏡 Przyjaciele Pokoiku',
+    brandPill: '🏡 Utau no Life',
     modeMove: '✋ Układaj',
     modePet: '💕 Głaszcz',
     modeFeed: '🍰 Karm',
@@ -1425,14 +1415,12 @@ export const LOCALES_B: Record<
   },
 
   tr: {
-    appName: 'Kutu Bahçe Dostları',
-    docTitle: 'Kutu Bahçe Dostları - Parça Yerleştirme & Bakım',
-    titleBadge: 'Minyatür Oda Sandbox',
-    titleDescLine1: 'Kendi karakter PNG parçalarını ve eşyalarını şirin bir minyatür odaya yerleştir,',
-    titleDescLine2: 'sev, besle ve sevimli anı fotoğrafları çek.',
+    appName: 'Utau no Life',
+    docTitle: 'Utau no Life',
+    titleDesc: 'Kendi karakter (OC/FA) parça görsellerini ve eşyaları odaya yerleştirip sevebileceğin, besleyebileceğin ve fotoğraf çekebileceğin bir sandbox aracı.',
     playBtn: 'Oyna',
 
-    brandPill: '🏡 Kutu Bahçe Dostları',
+    brandPill: '🏡 Utau no Life',
     modeMove: '✋ Yerleştir',
     modePet: '💕 Sev',
     modeFeed: '🍰 Besle',
@@ -1709,14 +1697,12 @@ export const LOCALES_B: Record<
   },
 
   vi: {
-    appName: 'Bạn Nhỏ Vườn Hộp',
-    docTitle: 'Bạn Nhỏ Vườn Hộp - Sandbox Sắp Xếp & Chăm Sóc',
-    titleBadge: 'Sandbox Căn Phòng Mini',
-    titleDescLine1: 'Sắp xếp các mảnh PNG nhân vật và đồ nội thất trong căn phòng nhỏ ấm cúng,',
-    titleDescLine2: 'vuốt ve, cho ăn và chụp những bức ảnh kỷ niệm thật dễ thương.',
+    appName: 'Utau no Life',
+    docTitle: 'Utau no Life',
+    titleDesc: 'Công cụ hộp cát cho phép bạn sắp xếp ảnh bộ phận nhân vật tự tạo (OC/FA) và nội thất trong phòng, vuốt ve, cho ăn và chụp ảnh.',
     playBtn: 'Chơi ngay',
 
-    brandPill: '🏡 Bạn Nhỏ Vườn Hộp',
+    brandPill: '🏡 Utau no Life',
     modeMove: '✋ Sắp xếp',
     modePet: '💕 Vuốt ve',
     modeFeed: '🍰 Cho ăn',
@@ -1993,14 +1979,12 @@ export const LOCALES_B: Record<
   },
 
   fil: {
-    appName: 'Mga Kaibigan sa Kahon',
-    docTitle: 'Mga Kaibigan sa Kahon - Sandbox ng Parte at Pag-aalaga',
-    titleBadge: 'Munting Kwarto Sandbox',
-    titleDescLine1: 'Ayusin ang sariling PNG parts ng karakter at muwebles sa maaliwalas na munting kwarto,',
-    titleDescLine2: 'haplusin, pakainin, at kumuha ng masasayang litrato.',
+    appName: 'Utau no Life',
+    docTitle: 'Utau no Life',
+    titleDesc: 'Isang sandbox tool kung saan maaari mong ayusin ang mga part image ng sarili mong karakter (OC/FA) at muwebles sa kwarto, haplusin, pakainin, at kunan ng litrato.',
     playBtn: 'Laro Na',
 
-    brandPill: '🏡 Kaibigan sa Kahon',
+    brandPill: '🏡 Utau no Life',
     modeMove: '✋ Ayos',
     modePet: '💕 Haplos',
     modeFeed: '🍰 Pakain',
@@ -2277,14 +2261,12 @@ export const LOCALES_B: Record<
   },
 
   th: {
-    appName: 'เพื่อนบ้านกล่องจิ๋ว',
-    docTitle: 'เพื่อนบ้านกล่องจิ๋ว - แซนด์บ็อกซ์จัดห้อง & ดูแลน้อง',
-    titleBadge: 'แซนด์บ็อกซ์ห้องจิ๋วสุดอบอุ่น',
-    titleDescLine1: 'จัดวางชิ้นส่วน PNG ของตัวละครและเฟอร์นิเจอร์ในห้องจิ๋วแสนน่ารัก',
-    titleDescLine2: 'ลูบหัว ป้อนขนม และถ่ายรูปเก็บความทรงจำแสนสุขไปด้วยกัน',
+    appName: 'Utau no Life',
+    docTitle: 'Utau no Life',
+    titleDesc: 'เครื่องมือห้องจิ๋วที่คุณสามารถจัดวางภาพชิ้นส่วนตัวละครของคุณ (OC/FA) และเฟอร์นิเจอร์ในห้อง ลูบหัว ป้อนอาหาร และถ่ายรูปเล่นได้',
     playBtn: 'เริ่มเล่น',
 
-    brandPill: '🏡 เพื่อนบ้านกล่องจิ๋ว',
+    brandPill: '🏡 Utau no Life',
     modeMove: '✋ จัดวาง',
     modePet: '💕 ลูบหัว',
     modeFeed: '🍰 ป้อนขนม',
