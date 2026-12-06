@@ -1,4 +1,4 @@
-export type ToolMode = 'move' | 'pet' | 'feed' | 'photo';
+export type ToolMode = 'move' | 'pet' | 'feed' | 'charge' | 'photo';
 
 export type PartSlot =
   | 'body'
@@ -9,9 +9,10 @@ export type PartSlot =
   | 'part'
   | 'furniture'
   | 'food'
+  | 'charger'
   | 'custom';
 
-export type ExpressionType = 'normal' | 'walk' | 'happy' | 'eat';
+export type ExpressionType = 'normal' | 'walk' | 'happy' | 'eat' | 'charge';
 
 export type ActiveExpressionState = ExpressionType | 'tap';
 
@@ -35,6 +36,8 @@ export interface CareConfig {
   pettable: boolean;
   feedable: boolean;
   isFood: boolean;
+  chargeable: boolean;
+  isCharger: boolean;
 }
 
 export interface RoomItemData {
@@ -70,6 +73,7 @@ export interface RoomSettings {
   floorCustomUrl?: string;
   globalPetEnabled: boolean;
   globalFeedEnabled: boolean;
+  globalChargeEnabled: boolean;
   groupMoveCharacter: boolean;
   muted: boolean;
   affection: number;

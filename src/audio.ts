@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { clearCustomBgmState, loadCustomBgmState, saveCustomBgmState } from './platform';
 
-export type SfxName = 'click' | 'place' | 'pet' | 'feed' | 'shutter' | 'swap';
+export type SfxName = 'click' | 'place' | 'pet' | 'feed' | 'charge' | 'shutter' | 'swap';
 
 function readFileAsArrayBuffer(file: File): Promise<ArrayBuffer | null> {
   if (typeof file.arrayBuffer === 'function') {
@@ -522,7 +522,12 @@ export class AudioManager {
     try {
       const key = `sfx_${name}`;
       if (this.scene.cache.audio.exists(key)) {
-        const vol = name === 'click' ? 0.35 : name === 'pet' || name === 'feed' ? 0.52 : 0.45;
+        const vol =
+          name === 'click'
+            ? 0.35
+            : name === 'pet' || name === 'feed' || name === 'charge'
+            ? 0.52
+            : 0.45;
         this.scene.sound.play(key, { volume: vol });
       }
     } catch {

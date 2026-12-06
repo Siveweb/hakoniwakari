@@ -23,12 +23,13 @@ const VALID_SLOTS = new Set<PartSlot>([
   'part',
   'furniture',
   'food',
+  'charger',
   'custom',
 ]);
 
 const VALID_MOTIONS = new Set<MotionType>(['none', 'bob', 'sway', 'cw', 'ccw', 'wander']);
 
-const VALID_EXPRESSIONS: ExpressionType[] = ['normal', 'walk', 'happy', 'eat'];
+const VALID_EXPRESSIONS: ExpressionType[] = ['normal', 'walk', 'happy', 'eat', 'charge'];
 
 const VALID_PHOTO_FRAMES = new Set<PhotoFrameType>(['none', 'polaroid', 'ribbon', 'sparkle']);
 
@@ -174,6 +175,10 @@ export function parseAndValidatePg2v(rawText: string): Pg2vParseResult {
       typeof rawSettings.globalFeedEnabled === 'boolean'
         ? rawSettings.globalFeedEnabled
         : defaultData.settings.globalFeedEnabled,
+    globalChargeEnabled:
+      typeof rawSettings.globalChargeEnabled === 'boolean'
+        ? rawSettings.globalChargeEnabled
+        : defaultData.settings.globalChargeEnabled,
     groupMoveCharacter:
       typeof rawSettings.groupMoveCharacter === 'boolean'
         ? rawSettings.groupMoveCharacter
@@ -234,10 +239,23 @@ export function parseAndValidatePg2v(rawText: string): Pg2vParseResult {
     };
 
     const rawCare = isPlainObject(raw.care) ? raw.care : {};
+    const isCharLike =
+      slot === 'body' ||
+      slot === 'face' ||
+      slot === 'eyes' ||
+      slot === 'hair' ||
+      slot === 'part' ||
+      raw.groupTag === 'character';
     const care: CareConfig = {
       pettable: Boolean(rawCare.pettable),
       feedable: Boolean(rawCare.feedable),
       isFood: Boolean(rawCare.isFood),
+      chargeable:
+        typeof rawCare.chargeable === 'boolean'
+          ? rawCare.chargeable
+          : Boolean(rawCare.feedable || (isCharLike && !rawCare.isFood && slot !== 'accessory')),
+      isCharger:
+        typeof rawCare.isCharger === 'boolean' ? rawCare.isCharger : slot === 'charger',
     };
 
     let expressions: Partial<Record<ExpressionType, ExpressionSlotData>> | undefined;

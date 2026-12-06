@@ -232,6 +232,7 @@ async function boot(): Promise<void> {
       tapWalkTarget: roomScene.getTapWalkTarget(),
       isFeeding: roomScene.isFeedingActive(),
       foods: roomScene.getFoodDebugInfo(),
+      globalChargeEnabled: settings.globalChargeEnabled,
       bgm: {
         trackName: roomScene.audio?.getBgmTrackName() ?? null,
         hasCustom: roomScene.audio?.hasCustomBgm() ?? false,

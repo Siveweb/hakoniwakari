@@ -23,6 +23,7 @@ export function getExpressionSlots(): ExpressionSlotMeta[] {
     { type: 'walk', label: dict.exprWalkLabel, hint: dict.exprWalkHint, emoji: '🚶' },
     { type: 'happy', label: dict.exprHappyLabel, hint: dict.exprHappyHint, emoji: '🥰' },
     { type: 'eat', label: dict.exprEatLabel, hint: dict.exprEatHint, emoji: '😋' },
+    { type: 'charge', label: dict.exprChargeLabel, hint: dict.exprChargeHint, emoji: '⚡' },
   ];
 }
 
@@ -31,6 +32,7 @@ export const EXPRESSION_SLOTS: ExpressionSlotMeta[] = [
   { type: 'walk', label: '歩き', hint: 'おさんぽ中', emoji: '🚶' },
   { type: 'happy', label: '喜び', hint: 'なでられ時', emoji: '🥰' },
   { type: 'eat', label: 'もぐもぐ', hint: 'ごはん時', emoji: '😋' },
+  { type: 'charge', label: '充電', hint: '充電時', emoji: '⚡' },
 ];
 
 export const WALLPAPER_PRESETS: PresetAsset[] = [
@@ -82,6 +84,11 @@ export const FOOD_PRESETS: PresetAsset[] = [
   { key: 'food_pudding', label: 'プリンアラモード', path: 'assets/sprites/food_pudding.png', slot: 'food', defaultScale: 0.34 },
 ];
 
+export const CHARGER_PRESETS: PresetAsset[] = [
+  { key: 'charger_battery', label: 'バッテリー', path: 'assets/sprites/charger_battery.png', slot: 'charger', defaultScale: 0.30 },
+  { key: 'charger_dock', label: '充電ドック', path: 'assets/sprites/charger_dock.png', slot: 'charger', defaultScale: 0.36 },
+];
+
 export const ALL_SPRITE_PRESETS: PresetAsset[] = [
   ...BODY_PRESETS,
   ...EYES_PRESETS,
@@ -89,9 +96,10 @@ export const ALL_SPRITE_PRESETS: PresetAsset[] = [
   ...ACCESSORY_PRESETS,
   ...FURNITURE_PRESETS,
   ...FOOD_PRESETS,
+  ...CHARGER_PRESETS,
 ];
 
-export const PHOTO_STICKERS = ['💖', '✨', '🌸', '🎀', '🐾', '🍓', '⭐', '🎵'];
+export const PHOTO_STICKERS = ['💖', '✨', '🌸', '🎀', '🐾', '⚡', '⭐', '🎵'];
 
 export function getPartLayerNamePresets(): string[] {
   return t().partPresets;
@@ -119,6 +127,7 @@ export function createDefaultRoomData(): Pg2vSaveData {
       floorKey: 'floor_warm_wood',
       globalPetEnabled: true,
       globalFeedEnabled: true,
+      globalChargeEnabled: true,
       groupMoveCharacter: true,
       muted: false,
       affection: 3,
@@ -135,7 +144,7 @@ export function createDefaultRoomData(): Pg2vSaveData {
         scale: 0.44,
         flipX: false,
         motion: { type: 'none', speed: 1.0, range: 6 },
-        care: { pettable: false, feedable: false, isFood: false },
+        care: { pettable: false, feedable: false, isFood: false, chargeable: false, isCharger: false },
       },
       {
         id: 'furn-cushion-1',
@@ -148,7 +157,7 @@ export function createDefaultRoomData(): Pg2vSaveData {
         scale: 0.48,
         flipX: false,
         motion: { type: 'none', speed: 1.0, range: 6 },
-        care: { pettable: false, feedable: false, isFood: false },
+        care: { pettable: false, feedable: false, isFood: false, chargeable: false, isCharger: false },
       },
       {
         id: 'furn-plant-1',
@@ -161,7 +170,7 @@ export function createDefaultRoomData(): Pg2vSaveData {
         scale: 0.35,
         flipX: false,
         motion: { type: 'sway', speed: 0.8, range: 3 },
-        care: { pettable: true, feedable: false, isFood: false },
+        care: { pettable: true, feedable: false, isFood: false, chargeable: false, isCharger: false },
       },
       {
         id: 'furn-table-1',
@@ -174,7 +183,7 @@ export function createDefaultRoomData(): Pg2vSaveData {
         scale: 0.46,
         flipX: false,
         motion: { type: 'none', speed: 1.0, range: 6 },
-        care: { pettable: false, feedable: false, isFood: false },
+        care: { pettable: false, feedable: false, isFood: false, chargeable: false, isCharger: false },
       },
       {
         id: 'food-pancake-1',
@@ -187,7 +196,7 @@ export function createDefaultRoomData(): Pg2vSaveData {
         scale: 0.32,
         flipX: false,
         motion: { type: 'bob', speed: 0.9, range: 2 },
-        care: { pettable: false, feedable: false, isFood: true },
+        care: { pettable: false, feedable: false, isFood: true, chargeable: false, isCharger: false },
       },
       {
         id: 'char-body-1',
@@ -201,7 +210,7 @@ export function createDefaultRoomData(): Pg2vSaveData {
         flipX: false,
         groupTag: 'character',
         motion: { type: 'bob', speed: 1.0, range: 4 },
-        care: { pettable: true, feedable: true, isFood: false },
+        care: { pettable: true, feedable: true, isFood: false, chargeable: true, isCharger: false },
       },
       {
         id: 'char-eyes-1',
@@ -215,7 +224,7 @@ export function createDefaultRoomData(): Pg2vSaveData {
         flipX: false,
         groupTag: 'character',
         motion: { type: 'bob', speed: 1.0, range: 4 },
-        care: { pettable: true, feedable: true, isFood: false },
+        care: { pettable: true, feedable: true, isFood: false, chargeable: true, isCharger: false },
       },
       {
         id: 'char-hair-1',
@@ -229,7 +238,7 @@ export function createDefaultRoomData(): Pg2vSaveData {
         flipX: false,
         groupTag: 'character',
         motion: { type: 'bob', speed: 1.0, range: 4 },
-        care: { pettable: true, feedable: true, isFood: false },
+        care: { pettable: true, feedable: true, isFood: false, chargeable: true, isCharger: false },
       },
       {
         id: 'char-acc-1',
@@ -243,7 +252,7 @@ export function createDefaultRoomData(): Pg2vSaveData {
         flipX: false,
         groupTag: 'character',
         motion: { type: 'bob', speed: 1.0, range: 4 },
-        care: { pettable: true, feedable: false, isFood: false },
+        care: { pettable: true, feedable: false, isFood: false, chargeable: false, isCharger: false },
       },
     ],
     stickers: [],
