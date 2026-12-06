@@ -2009,7 +2009,6 @@ export class RoomScene extends Phaser.Scene {
       this.selectionGraphics.clear();
       this.time.delayedCall(20, () => {
         this.game.renderer.snapshot((image) => {
-          const el = image as HTMLImageElement;
           const flash = this.add.rectangle(w / 2, h / 2, w, h, 0xffffff, 0.85).setDepth(9500);
           this.tweens.add({
             targets: flash,
@@ -2017,7 +2016,12 @@ export class RoomScene extends Phaser.Scene {
             duration: 280,
             onComplete: () => flash.destroy(),
           });
-          resolve(el?.src || '');
+          if (image instanceof HTMLCanvasElement) {
+            resolve(image.toDataURL('image/png'));
+          } else {
+            const el = image as HTMLImageElement | undefined;
+            resolve(el?.src || '');
+          }
         });
       });
     });
