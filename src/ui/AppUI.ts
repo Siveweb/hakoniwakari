@@ -2,6 +2,7 @@ import {
   ACCESSORY_PRESETS,
   ALL_SPRITE_PRESETS,
   BODY_PRESETS,
+  CHARGER_PRESETS,
   EYES_PRESETS,
   FLOOR_PRESETS,
   FOOD_PRESETS,
@@ -598,6 +599,7 @@ export class AppUI {
             <button data-mode="move" class="pill-btn ${mode === 'move' ? 'active' : ''}" type="button">${escapeHtml(dict.modeMove)}</button>
             <button data-mode="pet" class="pill-btn mint ${mode === 'pet' ? 'active' : ''}" type="button">${escapeHtml(dict.modePet)}</button>
             <button data-mode="feed" class="pill-btn peach ${mode === 'feed' ? 'active' : ''}" type="button">${escapeHtml(dict.modeFeed)}</button>
+            <button data-mode="charge" class="pill-btn volt ${mode === 'charge' ? 'active' : ''}" type="button">${escapeHtml(dict.modeCharge)}</button>
           </div>
         </div>
 
@@ -641,7 +643,9 @@ export class AppUI {
                   ? dict.hintMove
                   : mode === 'pet'
                   ? dict.hintPet
-                  : dict.hintFeed
+                  : mode === 'feed'
+                  ? dict.hintFeed
+                  : dict.hintCharge
               )}
             </div>
           </div>
@@ -852,6 +856,7 @@ export class AppUI {
             <option value="accessory" ${this.customUploadSlot === 'accessory' ? 'selected' : ''}>${escapeHtml(dict.slotAccessory)}</option>
             <option value="furniture" ${this.customUploadSlot === 'furniture' ? 'selected' : ''}>${escapeHtml(dict.slotFurniture)}</option>
             <option value="food" ${this.customUploadSlot === 'food' ? 'selected' : ''}>${escapeHtml(dict.slotFood)}</option>
+            <option value="charger" ${this.customUploadSlot === 'charger' ? 'selected' : ''}>${escapeHtml(dict.slotCharger)}</option>
           </select>
           <button id="btn-upload-part" class="action-btn" type="button">${escapeHtml(dict.btnChoosePng)}</button>
         </div>
@@ -953,7 +958,7 @@ export class AppUI {
         <div class="section-card">
           <div class="section-title"><span>${escapeHtml(dict.secFurnFood)}</span></div>
           <div class="preset-grid">
-            ${[...FURNITURE_PRESETS, ...FOOD_PRESETS].map((p) => {
+            ${[...FURNITURE_PRESETS, ...FOOD_PRESETS, ...CHARGER_PRESETS].map((p) => {
               const lbl = getPresetLabel(p.key, p.label);
               return `
               <button data-add-preset="${p.key}" class="preset-card" type="button">
@@ -1155,6 +1160,10 @@ export class AppUI {
           <span>${escapeHtml(dict.toggleGlobalFeed)}</span>
           <button id="toggle-global-feed" class="toggle-switch ${settings.globalFeedEnabled ? 'on' : ''}" type="button"></button>
         </div>
+        <div class="toggle-row">
+          <span>${escapeHtml(dict.toggleGlobalCharge)}</span>
+          <button id="toggle-global-charge" class="toggle-switch ${settings.globalChargeEnabled ? 'on' : ''}" type="button"></button>
+        </div>
         <div style="font-size:11px;color:var(--text-muted);line-height:1.45;">
           ${escapeHtml(dict.careGlobalDesc)}
         </div>
@@ -1176,6 +1185,14 @@ export class AppUI {
           <div class="toggle-row">
             <span>${escapeHtml(dict.toggleItemFood)}</span>
             <button id="toggle-item-food" class="toggle-switch ${selected.care.isFood ? 'on' : ''}" type="button"></button>
+          </div>
+          <div class="toggle-row">
+            <span>${escapeHtml(dict.toggleItemChargeable)}</span>
+            <button id="toggle-item-chargeable" class="toggle-switch ${selected.care.chargeable ? 'on' : ''}" type="button"></button>
+          </div>
+          <div class="toggle-row">
+            <span>${escapeHtml(dict.toggleItemCharger)}</span>
+            <button id="toggle-item-charger" class="toggle-switch ${selected.care.isCharger ? 'on' : ''}" type="button"></button>
           </div>
         </div>
       `
@@ -1348,7 +1365,7 @@ export class AppUI {
     this.root.querySelectorAll<HTMLElement>('[data-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
         this.scene.audio.unlockAndStartBgm();
-        const m = btn.dataset.mode as 'move' | 'pet' | 'feed';
+        const m = btn.dataset.mode as 'move' | 'pet' | 'feed' | 'charge';
         this.scene.setMode(m);
       });
     });
@@ -1790,6 +1807,10 @@ export class AppUI {
       this.scene.audio.playSfx('click');
       this.scene.updateSettings({ globalFeedEnabled: !settings.globalFeedEnabled });
     });
+    document.getElementById('toggle-global-charge')?.addEventListener('click', () => {
+      this.scene.audio.playSfx('click');
+      this.scene.updateSettings({ globalChargeEnabled: !settings.globalChargeEnabled });
+    });
 
     if (selected) {
       document.getElementById('toggle-item-pet')?.addEventListener('click', () => {
@@ -1808,6 +1829,18 @@ export class AppUI {
         this.scene.audio.playSfx('click');
         this.scene.updateItem(selected.id, {
           care: { ...selected.care, isFood: !selected.care.isFood },
+        });
+      });
+      document.getElementById('toggle-item-chargeable')?.addEventListener('click', () => {
+        this.scene.audio.playSfx('click');
+        this.scene.updateItem(selected.id, {
+          care: { ...selected.care, chargeable: !selected.care.chargeable },
+        });
+      });
+      document.getElementById('toggle-item-charger')?.addEventListener('click', () => {
+        this.scene.audio.playSfx('click');
+        this.scene.updateItem(selected.id, {
+          care: { ...selected.care, isCharger: !selected.care.isCharger },
         });
       });
     }
