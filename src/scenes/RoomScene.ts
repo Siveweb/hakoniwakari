@@ -135,6 +135,7 @@ export class RoomScene extends Phaser.Scene {
     this.load.audio('sfx_place', 'assets/audio/sfx_place.wav');
     this.load.audio('sfx_pet', 'assets/audio/sfx_pet.wav');
     this.load.audio('sfx_feed', 'assets/audio/sfx_feed.wav');
+    this.load.audio('sfx_charge', 'assets/audio/sfx_charge.wav');
     this.load.audio('sfx_shutter', 'assets/audio/sfx_shutter.wav');
     this.load.audio('sfx_swap', 'assets/audio/sfx_swap.wav');
   }
@@ -395,13 +396,39 @@ export class RoomScene extends Phaser.Scene {
     }
     this.layoutRoomBackdrop();
 
-    this.items = (data.items || []).map((item) => ({
-      ...item,
-      visible: item.visible !== false,
-      motion: { ...(item.motion || { type: 'none', speed: 1, range: 6 }) },
-      care: { ...(item.care || { pettable: false, feedable: false, isFood: false }) },
-      expressions: this.cloneExpressions(item.expressions),
-    }));
+    this.items = (data.items || []).map((item) => {
+      const rawCare = item.care || {
+        pettable: false,
+        feedable: false,
+        isFood: false,
+        chargeable: false,
+        isCharger: false,
+      };
+      const isCharLike =
+        item.slot === 'body' ||
+        item.slot === 'face' ||
+        item.slot === 'eyes' ||
+        item.slot === 'hair' ||
+        item.slot === 'part' ||
+        item.groupTag === 'character';
+      return {
+        ...item,
+        visible: item.visible !== false,
+        motion: { ...(item.motion || { type: 'none', speed: 1, range: 6 }) },
+        care: {
+          pettable: Boolean(rawCare.pettable),
+          feedable: Boolean(rawCare.feedable),
+          isFood: Boolean(rawCare.isFood),
+          chargeable:
+            typeof rawCare.chargeable === 'boolean'
+              ? rawCare.chargeable
+              : Boolean(rawCare.feedable || (isCharLike && !rawCare.isFood && item.slot !== 'accessory')),
+          isCharger:
+            typeof rawCare.isCharger === 'boolean' ? rawCare.isCharger : item.slot === 'charger',
+        },
+        expressions: this.cloneExpressions(item.expressions),
+      };
+    });
 
     for (let i = 0; i < this.items.length; i++) {
       const item = this.items[i];
@@ -685,20 +712,26 @@ export class RoomScene extends Phaser.Scene {
       slot,
       textureKey: preset.key,
       x: Phaser.Math.Clamp(0.45 + jitterX, 0.12, 0.88),
-      y: Phaser.Math.Clamp(slot === 'furniture' || slot === 'food' ? 0.68 + jitterY : 0.52 + jitterY, 0.18, 0.88),
+      y: Phaser.Math.Clamp(
+        slot === 'furniture' || slot === 'food' || slot === 'charger' ? 0.68 + jitterY : 0.52 + jitterY,
+        0.18,
+        0.88
+      ),
       depth: maxDepth + 2,
       scale: preset.defaultScale ?? 0.42,
       flipX: false,
       groupTag: isCharPart ? 'character' : undefined,
       motion: {
-        type: isCharPart ? 'bob' : 'none',
-        speed: 1.0,
-        range: isCharPart ? 4 : 6,
+        type: isCharPart ? 'bob' : slot === 'charger' ? 'bob' : 'none',
+        speed: slot === 'charger' ? 0.9 : 1.0,
+        range: isCharPart ? 4 : slot === 'charger' ? 2 : 6,
       },
       care: {
         pettable: isCharPart || preset.key === 'furn_plant',
         feedable: slot === 'body' || slot === 'face' || slot === 'eyes' || slot === 'hair',
         isFood: slot === 'food',
+        chargeable: slot === 'body' || slot === 'face' || slot === 'eyes' || slot === 'hair',
+        isCharger: slot === 'charger',
       },
     };
 
@@ -816,13 +849,15 @@ export class RoomScene extends Phaser.Scene {
         ? { type: 'wander', speed: 1.0, range: 10 }
         : isCharPart
         ? { type: 'bob', speed: 1.0, range: 4 }
-        : effectiveSlot === 'food'
+        : effectiveSlot === 'food' || effectiveSlot === 'charger'
         ? { type: 'bob', speed: 0.9, range: 2 }
         : { type: 'none', speed: 1.0, range: 6 },
       care: {
         pettable: isCharPart,
         feedable: effectiveSlot === 'body' || effectiveSlot === 'eyes' || effectiveSlot === 'hair',
         isFood: effectiveSlot === 'food',
+        chargeable: effectiveSlot === 'body' || effectiveSlot === 'eyes' || effectiveSlot === 'hair',
+        isCharger: effectiveSlot === 'charger',
       },
     };
 
@@ -839,9 +874,6 @@ export class RoomScene extends Phaser.Scene {
     this.refreshAllTransforms();
     this.audio.playSfx('place');
     this.spawnFloatingEmojis(newItem.x, newItem.y, ['✨', '🎀', '♪'], 3);
-    if (isCharBodyImport) {
-      this.showSpeechBubble(t().bubbleGreet, newItem.x, newItem.y - 0.16);
-    }
     this.emitStateChange();
   }
 
@@ -1046,6 +1078,8 @@ export class RoomScene extends Phaser.Scene {
         pettable: true,
         feedable: true,
         isFood: false,
+        chargeable: true,
+        isCharger: false,
       },
     };
 
@@ -1438,6 +1472,9 @@ export class RoomScene extends Phaser.Scene {
   }
 
   private resolvePresetEyeTexture(baseKey: string, state: ActiveExpressionState): string {
+    if (state === 'charge') {
+      return baseKey === 'eyes_sparkle' ? 'eyes_wink' : 'eyes_sparkle';
+    }
     if (state === 'happy' || state === 'eat') {
       return baseKey === 'eyes_wink' ? 'eyes_cat' : 'eyes_wink';
     }
@@ -1472,10 +1509,13 @@ export class RoomScene extends Phaser.Scene {
       if (this.activeExpression === 'tap') {
         if (exprs.happy) return 'happy';
         if (exprs.eat) return 'eat';
+        if (exprs.charge) return 'charge';
         if (exprs.walk) return 'walk';
         if (exprs.normal) return 'normal';
       } else if (exprs[this.activeExpression]) {
         return this.activeExpression;
+      } else if (this.activeExpression === 'charge' && exprs.happy) {
+        return 'happy';
       } else if (this.activeExpression === 'eat' && exprs.happy) {
         return 'happy';
       } else if (this.activeExpression === 'happy' && exprs.eat) {
@@ -1629,7 +1669,7 @@ export class RoomScene extends Phaser.Scene {
         flipX,
         groupTag: 'character',
         motion: { type: 'none', speed: 1.0, range: 4 },
-        care: { pettable: true, feedable: true, isFood: false },
+        care: { pettable: true, feedable: true, isFood: false, chargeable: true, isCharger: false },
         expressions: {
           [exprType]: { textureKey: texKey, customDataUrl: dataUrl, label: label || exprType },
         },
@@ -1799,6 +1839,8 @@ export class RoomScene extends Phaser.Scene {
         pettable: true,
         feedable: slot !== 'accessory',
         isFood: false,
+        chargeable: slot !== 'accessory',
+        isCharger: false,
       },
     };
     this.items.push(newItem);
@@ -2095,12 +2137,25 @@ export class RoomScene extends Phaser.Scene {
         return;
       }
 
+      if (this.mode === 'charge') {
+        if (topItem.care.isCharger) {
+          this.beginFoodDragState(topItem);
+          this.draggingItemId = topItem.id;
+          this.dragInitialPositions.clear();
+          this.dragInitialPositions.set(topItem.id, { x: topItem.x, y: topItem.y });
+          this.refreshAllTransforms();
+        } else {
+          this.triggerChargeReaction(topItem);
+        }
+        return;
+      }
+
       // Move / Photo arrangement
       this.selectItem(topItem.id);
       this.draggingItemId = topItem.id;
       this.dragInitialPositions.clear();
 
-      if (topItem.care.isFood) {
+      if (topItem.care.isFood || topItem.care.isCharger) {
         this.beginFoodDragState(topItem);
         this.refreshAllTransforms();
       }
@@ -2298,6 +2353,46 @@ export class RoomScene extends Phaser.Scene {
             // Simple tap on food in move mode -> keep position & restore layer order
             this.restoreFoodState(dragged.id, false, true);
           }
+        } else if (dragged && dragged.care.isCharger) {
+          const fs = this.activeFoodState.get(dragged.id);
+          if (this.mode === 'charge' && !this.dragMoved) {
+            // Tapped charger in charge mode -> hop charger to nearest chargeable character, charge, then restore
+            const target = this.findNearestChargeable(dragged);
+            if (target && this.triggerChargeReaction(target, dragged)) {
+              dragged.x = target.x;
+              dragged.y = Phaser.Math.Clamp(target.y + 0.03, vp.minY, vp.maxY);
+              if (fs) {
+                fs.phase = 'eating';
+                fs.restoreTimer = 1.6;
+              }
+              this.refreshAllTransforms();
+              this.emitStateChange();
+            } else {
+              this.restoreFoodState(dragged.id, true, false);
+            }
+          } else if (this.dragMoved) {
+            // Dropped charger after dragging (works in both charge mode and move mode)
+            const target = this.findChargeTargetForCharger(dragged, pointer.x, pointer.y);
+            if (target) {
+              if (this.triggerChargeReaction(target, dragged)) {
+                if (fs) {
+                  fs.phase = 'eating';
+                  fs.restoreTimer = 1.6;
+                }
+                this.refreshAllTransforms();
+                this.emitStateChange();
+              } else {
+                this.restoreFoodState(dragged.id, true, false);
+              }
+            } else if (this.mode === 'charge') {
+              this.restoreFoodState(dragged.id, true, false);
+            } else {
+              this.restoreFoodState(dragged.id, false, false);
+              this.audio.playSfx('place');
+            }
+          } else {
+            this.restoreFoodState(dragged.id, false, true);
+          }
         } else if (dragged && !this.dragMoved) {
           if (this.mode === 'move' || (this.mode === 'photo' && this.photoExpressionOverride === null)) {
             if (this.isCharacterItem(dragged)) {
@@ -2307,7 +2402,7 @@ export class RoomScene extends Phaser.Scene {
             }
           }
         }
-        if (this.dragMoved && !(dragged && dragged.care.isFood)) {
+        if (this.dragMoved && !(dragged && (dragged.care.isFood || dragged.care.isCharger))) {
           for (const id of this.dragInitialPositions.keys()) {
             const entry = this.spriteMap.get(id);
             if (entry && entry.data.motion.type === 'wander') {
@@ -2406,6 +2501,74 @@ export class RoomScene extends Phaser.Scene {
     return null;
   }
 
+  private findNearestChargeable(charger: RoomItemData): RoomItemData | null {
+    let best: RoomItemData | null = null;
+    let bestDist = Infinity;
+    for (const it of this.items) {
+      if (!it.care.chargeable || it.id === charger.id) continue;
+      const d = Math.hypot(it.x - charger.x, it.y - charger.y);
+      if (d < bestDist) {
+        bestDist = d;
+        best = it;
+      }
+    }
+    return best;
+  }
+
+  private findChargeTargetForCharger(
+    charger: RoomItemData,
+    pointerScreenX?: number,
+    pointerScreenY?: number
+  ): RoomItemData | null {
+    const { dpr } = this.getRoomMetrics();
+    const chargerEntry = this.spriteMap.get(charger.id);
+    const chargerBounds = chargerEntry?.sprite.getBounds();
+    const chargeableFallback = this.findNearestChargeable(charger);
+    const charAnchor = this.getCharacterAnchorItem();
+    const isCharacterChargeable = this.items.some((it) => this.isCharacterItem(it) && it.care.chargeable);
+
+    for (const it of [...this.items].sort((a, b) => b.depth - a.depth)) {
+      if (it.id === charger.id || it.visible === false) continue;
+      const canChargeThis = it.care.chargeable || (this.isCharacterItem(it) && isCharacterChargeable);
+      if (!canChargeThis) continue;
+
+      const entry = this.spriteMap.get(it.id);
+      if (!entry || !entry.sprite.visible) continue;
+      const b = entry.sprite.getBounds();
+      const pad = 18 * dpr;
+      const expanded = new Phaser.Geom.Rectangle(
+        b.x - pad,
+        b.y - pad,
+        b.width + pad * 2,
+        b.height + pad * 2
+      );
+      const pointerHit =
+        typeof pointerScreenX === 'number' &&
+        typeof pointerScreenY === 'number' &&
+        expanded.contains(pointerScreenX, pointerScreenY);
+      const chargerCenterHit = chargerBounds
+        ? expanded.contains(chargerBounds.centerX, chargerBounds.centerY)
+        : false;
+      const rectOverlap = chargerBounds
+        ? Phaser.Geom.Intersects.RectangleToRectangle(chargerBounds, expanded)
+        : false;
+
+      if (pointerHit || chargerCenterHit || rectOverlap) {
+        if (it.care.chargeable) return it;
+        if (charAnchor?.care.chargeable) return charAnchor;
+        return chargeableFallback ?? it;
+      }
+    }
+
+    if (chargeableFallback) {
+      const dist = Math.hypot(charger.x - chargeableFallback.x, charger.y - chargeableFallback.y);
+      if (dist < 0.2) {
+        return chargeableFallback;
+      }
+    }
+    return null;
+  }
+
   private triggerTapReaction(item: RoomItemData, normX: number, normY: number): void {
     const canAffection = this.settings.globalPetEnabled && item.care.pettable;
     this.audio.playSfx(canAffection ? 'pet' : 'swap');
@@ -2413,7 +2576,7 @@ export class RoomScene extends Phaser.Scene {
       this.settings.affection += 1;
     }
 
-    this.spawnFloatingEmojis(normX, normY - 0.04, ['✨', '💕', '♪', '😊'], 3);
+    this.spawnFloatingEmojis(normX, normY - 0.04, ['✨', '💕', '♪'], 3);
 
     const reactIds =
       item.groupTag === 'character'
@@ -2431,10 +2594,6 @@ export class RoomScene extends Phaser.Scene {
     this.activeExpression = 'tap';
     this.activeExpressionTimer = 1.7;
     this.refreshAllTransforms();
-
-    const lines = t().tapLines;
-    const msg = lines[Math.floor(Math.random() * lines.length)];
-    this.showSpeechBubble(msg, item.x, item.y - 0.16);
     this.emitStateChange();
   }
 
@@ -2456,7 +2615,7 @@ export class RoomScene extends Phaser.Scene {
 
     if (!isRub || now - this.lastPetParticleAt > 140) {
       this.lastPetParticleAt = now;
-      this.spawnFloatingEmojis(normX, normY - 0.03, ['💖', '✨', '😊', '🌸', '♪'], isRub ? 2 : 4);
+      this.spawnFloatingEmojis(normX, normY - 0.03, ['💖', '✨', '🌸', '♪'], isRub ? 2 : 4);
     }
 
     // Bounce reacting item (and its character group if applicable)
@@ -2478,12 +2637,6 @@ export class RoomScene extends Phaser.Scene {
       this.activeExpressionTimer = isRub ? 1.4 : 1.8;
       this.refreshAllTransforms();
     }
-
-    if (!isRub) {
-      const lines = t().petLines;
-      const msg = lines[Math.floor(Math.random() * lines.length)];
-      this.showSpeechBubble(msg, item.x, item.y - 0.16);
-    }
   }
 
   private triggerFeedReaction(target: RoomItemData, food?: RoomItemData): boolean {
@@ -2497,10 +2650,10 @@ export class RoomScene extends Phaser.Scene {
     this.emitStateChange();
 
     const emojis = food?.textureKey === 'food_pudding'
-      ? ['🍮', '💖', '😋', '✨']
+      ? ['🍮', '💖', '✨']
       : food?.textureKey === 'food_pancake'
-      ? ['🥞', '💖', '😋', '🍓']
-      : ['🍰', '💖', '😋', '✨'];
+      ? ['🥞', '💖', '🍓', '✨']
+      : ['🍰', '💖', '✨'];
 
     this.spawnFloatingEmojis(target.x, target.y - 0.08, emojis, 5);
 
@@ -2523,9 +2676,63 @@ export class RoomScene extends Phaser.Scene {
       this.refreshAllTransforms();
     }
 
-    const lines = t().feedLines;
-    this.showSpeechBubble(lines[Math.floor(Math.random() * lines.length)], target.x, target.y - 0.18);
     return true;
+  }
+
+  private triggerChargeReaction(target: RoomItemData, _charger?: RoomItemData): boolean {
+    if (!this.settings.globalChargeEnabled || !target.care.chargeable) {
+      this.showSpeechBubble(t().bubbleChargeOff, target.x, target.y - 0.14);
+      return false;
+    }
+
+    this.audio.playSfx('charge');
+    this.settings.affection += 2;
+    this.emitStateChange();
+
+    this.spawnFloatingEmojis(target.x, target.y - 0.08, ['⚡', '🔋', '✨', '💡'], 5);
+    this.spawnChargePulse(target.x, target.y);
+
+    const reactIds =
+      target.groupTag === 'character'
+        ? this.items.filter((it) => it.groupTag === 'character').map((it) => it.id)
+        : [target.id];
+    for (const id of reactIds) {
+      const entry = this.spriteMap.get(id);
+      if (entry) {
+        entry.reactTimer = 0.36;
+        entry.reactScaleBoost = 0.14;
+      }
+    }
+
+    if (this.isCharacterItem(target)) {
+      this.pauseCharacterWanderBriefly(1.2);
+      this.activeExpression = 'charge';
+      this.activeExpressionTimer = 2.0;
+      this.refreshAllTransforms();
+    }
+
+    return true;
+  }
+
+  private spawnChargePulse(normX: number, normY: number): void {
+    const { dpr } = this.getRoomMetrics();
+    const pos = this.normToScreen(normX, normY);
+    const ring = this.add.graphics().setDepth(8180);
+    ring.lineStyle(4 * dpr, 0xffd54f, 0.92);
+    ring.strokeCircle(0, 0, 26 * dpr);
+    ring.lineStyle(2 * dpr, 0x80deea, 0.85);
+    ring.strokeCircle(0, 0, 18 * dpr);
+    ring.setPosition(pos.x, pos.y);
+    ring.setScale(0.5);
+
+    this.tweens.add({
+      targets: ring,
+      scale: 2.35,
+      alpha: 0,
+      duration: 620,
+      ease: 'Cubic.easeOut',
+      onComplete: () => ring.destroy(),
+    });
   }
 
   private spawnFloatingEmojis(normX: number, normY: number, pool: string[], count: number): void {
