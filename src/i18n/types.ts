@@ -38,6 +38,7 @@ export interface TranslationDict {
   modeMove: string;
   modePet: string;
   modeFeed: string;
+  modeCharge: string;
   groupMoveTitle: string;
   groupMoveWhole: string;
   groupMoveIndividual: string;
@@ -54,6 +55,7 @@ export interface TranslationDict {
   hintMove: string;
   hintPet: string;
   hintFeed: string;
+  hintCharge: string;
 
   // Drawer Tabs
   tabChara: string;
@@ -103,6 +105,8 @@ export interface TranslationDict {
   exprHappyHint: string;
   exprEatLabel: string;
   exprEatHint: string;
+  exprChargeLabel: string;
+  exprChargeHint: string;
 
   // Chara Tab - Single Upload & Presets
   secSingleUpload: string;
@@ -114,6 +118,7 @@ export interface TranslationDict {
   slotAccessory: string;
   slotFurniture: string;
   slotFood: string;
+  slotCharger: string;
   btnChoosePng: string;
   secEyesPreset: string;
   secHairPreset: string;
@@ -167,12 +172,15 @@ export interface TranslationDict {
   secCareGlobal: string;
   toggleGlobalPet: string;
   toggleGlobalFeed: string;
+  toggleGlobalCharge: string;
   careGlobalDesc: string;
   secItemCarePrefix: string;
   secItemCareSuffix: string;
   toggleItemPet: string;
   toggleItemFeedable: string;
   toggleItemFood: string;
+  toggleItemChargeable: string;
+  toggleItemCharger: string;
 
   // Custom BGM / Music Player
   secBgm: string;
@@ -288,13 +296,10 @@ export interface TranslationDict {
   pg2vErrItemFormat: string;
   partNumberedDefault: string;
 
-  // Speech Bubbles in RoomScene
+  // System Speech Bubbles in RoomScene
   bubbleReset: string;
-  bubbleGreet: string;
   bubbleAddedParts: string;
   bubblePetOff: string;
   bubbleFeedOff: string;
-  tapLines: [string, string, string, string];
-  petLines: [string, string, string, string];
-  feedLines: [string, string, string, string];
+  bubbleChargeOff: string;
 }
