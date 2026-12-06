@@ -60,6 +60,15 @@ export class AppUI {
   private pendingExportFilename = getDefaultPg2vBaseName();
   private pg2vFeedback: { type: 'success' | 'error'; message: string } | null = null;
   private lastExport: { filename: string; json: string; blobUrl: string | null } | null = null;
+  private lastPhoto: {
+    filename: string;
+    dataUrl: string;
+    imageBlob: Blob | null;
+    imageBlobUrl: string | null;
+    downloadBlob: Blob | null;
+    downloadBlobUrl: string | null;
+  } | null = null;
+  private isCapturingPhoto = false;
   private partLayerAddMode: 'single' | 'batch' = 'single';
   private editingLayerId: string | null = null;
   private isAdjustingSlider = false;
@@ -542,13 +551,190 @@ export class AppUI {
     this.root.querySelector('.pg2v-feedback')?.scrollIntoView({ block: 'nearest' });
   }
 
+  private getDefaultPhotoFilename(): string {
+    const d = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const stamp = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+    return `hakoniwa_photo_${stamp}.png`;
+  }
+
+  private dataUrlToPngBytes(dataUrl: string): Uint8Array<ArrayBuffer> | null {
+    try {
+      const commaIdx = dataUrl.indexOf(',');
+      if (commaIdx === -1) return null;
+      const header = dataUrl.slice(0, commaIdx);
+      const body = dataUrl.slice(commaIdx + 1);
+      if (/;base64/i.test(header)) {
+        const bin = atob(body);
+        const bytes = new Uint8Array(new ArrayBuffer(bin.length));
+        for (let i = 0; i < bin.length; i++) {
+          bytes[i] = bin.charCodeAt(i);
+        }
+        return bytes;
+      }
+      const decoded = decodeURIComponent(body);
+      const bytes = new Uint8Array(new ArrayBuffer(decoded.length));
+      for (let i = 0; i < decoded.length; i++) {
+        bytes[i] = decoded.charCodeAt(i);
+      }
+      return bytes;
+    } catch {
+      return null;
+    }
+  }
+
+  private revokeLastPhotoUrls(): void {
+    if (!this.lastPhoto) return;
+    const urls = [this.lastPhoto.imageBlobUrl, this.lastPhoto.downloadBlobUrl].filter(
+      (u): u is string => Boolean(u)
+    );
+    this.lastPhoto.imageBlobUrl = null;
+    this.lastPhoto.downloadBlobUrl = null;
+    this.lastPhoto = null;
+    if (urls.length === 0) return;
+    window.setTimeout(() => {
+      for (const url of urls) {
+        try {
+          URL.revokeObjectURL(url);
+        } catch {
+          // Ignore revoke failures
+        }
+      }
+    }, 10000);
+  }
+
+  private canSharePngFile(filename: string): boolean {
+    if (typeof navigator === 'undefined' || typeof navigator.share !== 'function' || typeof File === 'undefined') {
+      return false;
+    }
+    if (typeof navigator.canShare === 'function') {
+      try {
+        const probe = new File([''], filename, { type: 'image/png' });
+        return navigator.canShare({ files: [probe] });
+      } catch {
+        return false;
+      }
+    }
+    return false;
+  }
+
+  private triggerPhotoDownload(photo: NonNullable<AppUI['lastPhoto']>): void {
+    let tempBlobUrl: string | null = null;
+    try {
+      if (photo.downloadBlob && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+        tempBlobUrl = URL.createObjectURL(photo.downloadBlob);
+      }
+    } catch {
+      tempBlobUrl = null;
+    }
+
+    let triggeredDownload = false;
+    const downloadHref = tempBlobUrl ?? photo.downloadBlobUrl ?? photo.dataUrl;
+    try {
+      const a = document.createElement('a');
+      a.href = downloadHref;
+      a.download = photo.filename;
+      a.rel = 'noopener';
+      a.style.position = 'fixed';
+      a.style.left = '-9999px';
+      a.style.top = '-9999px';
+      a.style.opacity = '0';
+      a.style.pointerEvents = 'none';
+      document.body.appendChild(a);
+      a.click();
+      triggeredDownload = true;
+      // Keep the anchor and object URL alive long enough for Safari's async download pipeline / prompt
+      window.setTimeout(() => {
+        a.remove();
+        if (tempBlobUrl) {
+          try {
+            URL.revokeObjectURL(tempBlobUrl);
+          } catch {
+            // Ignore revoke failures
+          }
+        }
+      }, 10000);
+    } catch {
+      triggeredDownload = false;
+      if (tempBlobUrl) {
+        const toRevoke = tempBlobUrl;
+        window.setTimeout(() => {
+          try {
+            URL.revokeObjectURL(toRevoke);
+          } catch {
+            // Ignore revoke failures
+          }
+        }, 10000);
+      }
+    }
+
+    if (!triggeredDownload) {
+      try {
+        window.open(photo.imageBlobUrl ?? photo.dataUrl, '_blank', 'noopener');
+      } catch {
+        // Fallback buttons inside the modal remain clickable
+      }
+    }
+  }
+
+  private closePhotoModal(): void {
+    this.photoModal.classList.remove('open');
+    this.revokeLastPhotoUrls();
+  }
+
   private async openPhotoSnapshot(): Promise<void> {
+    if (this.isCapturingPhoto) return;
+    this.isCapturingPhoto = true;
     const dict = t();
-    const dataUrl = await this.scene.captureSnapshot();
+    let dataUrl = '';
+    try {
+      dataUrl = await this.scene.captureSnapshot();
+    } finally {
+      this.isCapturingPhoto = false;
+    }
     if (!dataUrl) {
       this.showToast(dict.toastPhotoFailed);
       return;
     }
+
+    this.revokeLastPhotoUrls();
+
+    const filename = this.getDefaultPhotoFilename();
+    const bytes = this.dataUrlToPngBytes(dataUrl);
+    let imageBlob: Blob | null = null;
+    let downloadBlob: Blob | null = null;
+    let imageBlobUrl: string | null = null;
+    let downloadBlobUrl: string | null = null;
+
+    if (bytes) {
+      try {
+        imageBlob = new Blob([bytes], { type: 'image/png' });
+        // Use application/octet-stream for <a download> so Safari does not preview inline instead of downloading
+        downloadBlob = new Blob([bytes], { type: 'application/octet-stream' });
+        if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+          imageBlobUrl = URL.createObjectURL(imageBlob);
+          downloadBlobUrl = URL.createObjectURL(downloadBlob);
+        }
+      } catch {
+        imageBlob = null;
+        downloadBlob = null;
+        imageBlobUrl = null;
+        downloadBlobUrl = null;
+      }
+    }
+
+    const photo = {
+      filename,
+      dataUrl,
+      imageBlob,
+      imageBlobUrl,
+      downloadBlob,
+      downloadBlobUrl,
+    };
+    this.lastPhoto = photo;
+
+    const canShare = Boolean(imageBlob) && this.canSharePngFile(filename);
+    const fallbackHref = downloadBlobUrl ?? dataUrl;
 
     this.photoModal.innerHTML = `
       <div class="photo-modal-card">
@@ -556,20 +742,88 @@ export class AppUI {
           <span>${escapeHtml(dict.photoModalTitle)}</span>
           <button id="close-photo-modal" class="action-btn" style="flex:0 0 auto;min-width:auto;padding:4px 10px;" type="button">${escapeHtml(dict.closeBtn)}</button>
         </div>
-        <img src="${dataUrl}" alt="${escapeHtml(dict.photoAlt)}">
+        <img id="photo-preview-img" src="${dataUrl}" alt="${escapeHtml(dict.photoAlt)}">
         <div class="btn-row" style="width:100%;">
-          <a id="download-photo-link" class="action-btn primary" href="${dataUrl}" download="hakoniwa_photo.png" style="text-decoration:none;">${escapeHtml(dict.savePngBtn)}</a>
+          <button id="download-photo-btn" class="action-btn primary" type="button">${escapeHtml(dict.savePngBtn)}</button>
           <button id="retake-photo-btn" class="action-btn" type="button">${escapeHtml(dict.retakeBtn)}</button>
+        </div>
+        <div class="photo-hint-line">${escapeHtml(dict.photoLongPressHint)}</div>
+        <div id="photo-save-feedback" class="pg2v-feedback success" style="width:100%;display:none;">
+          <div>${escapeHtml(formatMsg(dict.photoSavedMsg, { name: filename }))}</div>
+          <div class="pg2v-fallback-actions">
+            <a id="photo-fallback-download" class="action-btn pg2v-mini-btn" href="${escapeHtml(fallbackHref)}" download="${escapeHtml(filename)}" rel="noopener">${escapeHtml(dict.btnManualSave)}</a>
+            ${
+              canShare
+                ? `<button id="btn-share-photo" class="action-btn pg2v-mini-btn" type="button">${escapeHtml(dict.btnSharePg2v)}</button>`
+                : ''
+            }
+            <button id="btn-open-photo" class="action-btn pg2v-mini-btn" type="button">${escapeHtml(dict.btnOpenTab)}</button>
+          </div>
         </div>
       </div>
     `;
     this.photoModal.classList.add('open');
 
+    const feedbackEl = document.getElementById('photo-save-feedback');
+
+    document.getElementById('download-photo-btn')?.addEventListener('click', () => {
+      if (this.lastPhoto !== photo) return;
+      this.triggerPhotoDownload(photo);
+      this.scene.audio.playSfx('place');
+      this.showToast(formatMsg(t().toastSaveStarted, { name: photo.filename }));
+      if (feedbackEl) {
+        feedbackEl.style.display = 'block';
+        feedbackEl.scrollIntoView({ block: 'nearest' });
+      }
+    });
+
+    const fallbackLink = document.getElementById('photo-fallback-download') as HTMLAnchorElement | null;
+    if (fallbackLink) {
+      const prepareFallbackHref = () => {
+        fallbackLink.href = photo.downloadBlobUrl ?? photo.dataUrl;
+        fallbackLink.download = photo.filename;
+      };
+      fallbackLink.addEventListener('pointerdown', prepareFallbackHref);
+      fallbackLink.addEventListener('click', () => {
+        prepareFallbackHref();
+        this.scene.audio.playSfx('click');
+        this.showToast(formatMsg(t().toastSaveStarted, { name: photo.filename }));
+      });
+    }
+
+    document.getElementById('btn-share-photo')?.addEventListener('click', async () => {
+      if (!photo.imageBlob || typeof navigator.share !== 'function' || typeof File === 'undefined') {
+        return;
+      }
+      const curDict = t();
+      try {
+        const file = new File([photo.imageBlob], photo.filename, { type: 'image/png' });
+        await navigator.share({
+          files: [file],
+          title: photo.filename,
+        });
+        this.showToast(formatMsg(curDict.toastShared, { name: photo.filename }));
+      } catch (err) {
+        if ((err as { name?: string })?.name !== 'AbortError') {
+          this.showToast(curDict.toastShareFailed);
+        }
+      }
+    });
+
+    document.getElementById('btn-open-photo')?.addEventListener('click', () => {
+      this.scene.audio.playSfx('click');
+      const targetUrl = photo.imageBlobUrl ?? photo.dataUrl;
+      const opened = window.open(targetUrl, '_blank', 'noopener');
+      if (!opened) {
+        this.showToast(t().photoPopupBlocked);
+      }
+    });
+
     document.getElementById('close-photo-modal')?.addEventListener('click', () => {
-      this.photoModal.classList.remove('open');
+      this.closePhotoModal();
     });
     document.getElementById('retake-photo-btn')?.addEventListener('click', () => {
-      this.photoModal.classList.remove('open');
+      this.closePhotoModal();
     });
   }
 
