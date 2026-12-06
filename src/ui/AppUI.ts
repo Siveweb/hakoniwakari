@@ -149,6 +149,7 @@ export class AppUI {
         const label = typedName || fallbackName;
         this.pendingNewLayerName = '';
         await this.scene.addPartLayer(label, dataUrl);
+        this.scene.requestImmediateSave();
         this.showToast(formatMsg(dict.toastLayerAdded, { name: label }));
       } else {
         const entries: Array<{ label: string; dataUrl: string }> = [];
@@ -163,6 +164,7 @@ export class AppUI {
         }
         this.pendingNewLayerName = '';
         const count = await this.scene.addPartLayersBatch(entries);
+        this.scene.requestImmediateSave();
         this.showToast(formatMsg(dict.toastLayersAddedBatch, { count }));
       }
     };
@@ -182,6 +184,7 @@ export class AppUI {
       const dataUrl = await this.readImageAsDataUrl(file, 1280);
       const label = file.name.replace(/\.[^.]+$/, '').slice(0, 20);
       await this.scene.replacePartLayerImage(targetId, dataUrl, label);
+      this.scene.requestImmediateSave();
       const item = this.scene.getItems().find((it) => it.id === targetId);
       const displayName = item ? getLocalizedItemLabel(item) : label;
       this.showToast(formatMsg(dict.toastLayerPngSet, { name: displayName }));
@@ -202,6 +205,7 @@ export class AppUI {
       const dataUrl = await this.readImageAsDataUrl(file, 1280);
       const label = file.name.replace(/\.[^.]+$/, '').slice(0, 14) || dict.customFallback;
       await this.scene.addCustomItem(label, slot, dataUrl);
+      this.scene.requestImmediateSave();
       if (slot === 'body' || slot === 'custom') {
         this.showToast(formatMsg(dict.toastCharArrived, { name: label }));
       } else if (slot === 'part') {
@@ -226,6 +230,7 @@ export class AppUI {
       const dataUrl = await this.readImageAsDataUrl(file, 1280);
       const label = file.name.replace(/\.[^.]+$/, '').slice(0, 14) || exprType;
       await this.scene.setFaceExpression(exprType, dataUrl, label);
+      this.scene.requestImmediateSave();
       const meta = getExpressionSlots().find((e) => e.type === exprType);
       this.showToast(formatMsg(dict.toastExprPngSet, { name: meta?.label ?? exprType }));
     };
@@ -240,6 +245,7 @@ export class AppUI {
       if (!file) return;
       const dataUrl = await this.readImageAsDataUrl(file, 1920);
       await this.scene.setWallpaper(`custom_wall_${Date.now()}`, dataUrl);
+      this.scene.requestImmediateSave();
       this.showToast(t().toastCustomWall);
     };
 
@@ -253,6 +259,7 @@ export class AppUI {
       if (!file) return;
       const dataUrl = await this.readImageAsDataUrl(file, 1536);
       await this.scene.setFloor(`custom_floor_${Date.now()}`, dataUrl);
+      this.scene.requestImmediateSave();
       this.showToast(t().toastCustomFloor);
     };
 
@@ -283,6 +290,7 @@ export class AppUI {
           this.pendingExportFilename = importedStem;
         }
         await this.scene.loadRoomData(result.data);
+        this.scene.requestImmediateSave();
         const detail =
           result.stats.expressionCount > 0
             ? formatMsg(dict.pg2vDetailWithExpr, {
